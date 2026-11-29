@@ -155,6 +155,8 @@ Move to the next post by capturing new text with paste, pick mode, or the contex
 
 **Review this report** — Opens a short feedback form when the API stored a report id. Your comment is recorded as needing improvement and may be included in an acknowledgement email if report email is set.
 
+**History** — When a saved report id is present, a **History** dropdown appears between **Review this report** and **Options**. Choose one of your last five saved reports (labeled with date/time and decision) to open that full report in a new tab—no new moderation run.
+
 ---
 
 ## Related guides {#related}

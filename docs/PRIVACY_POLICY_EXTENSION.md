@@ -49,6 +49,7 @@ The extension is intended for **moderators and administrators**, not for general
 | **Optional Gemini API key (BYOK)** | Key you paste in Options | Stored locally in **`chrome.storage.local`**; sent to Google (validation) and sent with each moderation to airesearchdog’s API while a key remains saved |
 | **Dev identifiers (Advanced)** | `moderatorId`, `deviceId` defaults or values you set | Stored locally; sent with each moderation request |
 | **Feedback you choose to send** | Comment on “Review this report” | Sent to airesearchdog’s API with a random **`feedbackSessionId`** in **`chrome.storage.session`** (browser session, not synced across devices) |
+| **Recent report history** | Up to **5** links to saved full reports (report URL/id, decision label, timestamp only — **not** post text) | **`chrome.storage.local`** until **Reset to clean state** (factory reset) wipes extension storage |
 | **Short-lived session data** | Pending draft from context menu, active tab id for pick mode, **side panel workbench** (draft text, optional post context, last moderation result JSON, report-action context, duplicate-run fingerprint) | **`chrome.storage.session`**; cleared when you **close the side panel**, when the **browser session** ends, or when you click **Clear content** |
 | **Invite a friend (Options)** | Friend’s email and optional personal note (up to 300 characters) | Sent **only when you tap Send invite** to airesearchdog’s API for one-time email delivery; **not** stored on your device |
 
@@ -64,7 +65,7 @@ Stored in **local extension storage** until you change or remove it (Options sav
 - Report email and related options  
 - Timeout and other preferences  
 
-**Backup settings** (Options) lets you download a JSON file of your saved preferences and import it later. That export is **user-initiated** (not automatic). The backup **does not include your Gemini API key** (you must enter the key again after restore if you use BYOK). The file may still contain sensitive data such as your report email and feed location—store it like a private document and do not share it.
+**Backup settings** (Options) lets you download a JSON file of your saved preferences and import it later. That export is **user-initiated** (not automatic). The backup **does not include your Gemini API key** (you must enter the key again after restore if you use BYOK) or **report history** links. The file may still contain sensitive data such as your report email and feed location—store it like a private document and do not share it.
 
 **Reset extension** (Options) wipes saved settings, sets profile to Production, and revokes optional host permissions you granted for API hosts. It does **not** reset the **shared-pool moderation count** for this install (still capped at 5 without your own key). It does **not** clear text already in an open side panel—you must use **Clear content** or close the panel.
 

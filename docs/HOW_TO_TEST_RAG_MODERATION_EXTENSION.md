@@ -134,6 +134,7 @@ Mark each row Pass / Fail / Skip.
 | Open full report | **Open full report** | New tab; report view loads |
 | Email report | Report email on → **Email report** | Success status; mail received |
 | Review | **Review this report** → rating → **Send it** | Success; modal closes |
+| History | Moderate several saved reports → **History** dropdown | Up to 5 entries (date/time · decision); pick one → new tab opens report; persists after Chrome restart; cleared by **Reset to clean state** |
 | No saved id | If hint shown | UI explains need for saved Production report |
 
 ### H. Options (sideload / store)

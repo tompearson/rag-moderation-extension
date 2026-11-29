@@ -30,6 +30,17 @@ npm run verify:store-zip
 
 Load unpacked extension: Chrome/Edge → **this folder** (repo root).
 
+### Unpacked dev load — always tell the user
+
+Whenever you change extension code, give **Chrome reload / test** steps, or explain how to try the build, **always include the unpacked dev load folder** in your reply (do not assume the user remembers which path is loaded):
+
+| Build | Folder |
+|-------|--------|
+| **Dev (default)** | **Repo root** — directory that contains top-level `manifest.json` (on Tom’s machine: `c:\Users\Tom\Cursor\MyApps\rag-moderation-extension`) |
+| Store-shaped QA only | `dist/store/` inside this repo **after** `npm run package:store` — not for day-to-day dev |
+
+Example: **Unpacked dev load:** `c:\Users\Tom\Cursor\MyApps\rag-moderation-extension` → `chrome://extensions` → **Reload** → close and reopen the side panel.
+
 ## Release & Web Store
 
 - **Overview:** [docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md](docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md)

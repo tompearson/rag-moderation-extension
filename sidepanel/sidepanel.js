@@ -13,6 +13,14 @@ import {
   normalizeModerationHistoryId,
 } from '../lib/reportViewUrl.js';
 import {
+  REPORT_HISTORY_STORAGE_KEY,
+  loadReportHistory,
+  parseReportHistoryList,
+  recordReportHistoryEntry,
+  formatReportHistoryOptionLabel,
+  resolveHistoryEntryOpenUrl,
+} from '../lib/reportHistory.js';
+import {
   isModerationFailureResult,
   moderationFailureStatusMessage,
   isGeminiQuotaOrBillingIssue,
@@ -342,6 +350,13 @@ let lastReportContext = {
   provider: null,
   analysisType: null,
 };
+
+/** @type {import('../lib/reportHistory.js').ReportHistoryEntry[]} */
+let cachedReportHistory = [];
+
+async function refreshCachedReportHistory() {
+  cachedReportHistory = await loadReportHistory();
+}
 
 /** @type {boolean} */
 let reviewDecisionSubmitBlocked = false;
@@ -1467,6 +1482,21 @@ locationPicker.onChange(async (selected) => {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
+  if (changes[REPORT_HISTORY_STORAGE_KEY]) {
+    cachedReportHistory = parseReportHistoryList(changes[REPORT_HISTORY_STORAGE_KEY].newValue);
+    if (
+      lastPersistedModerationResult &&
+      lastPersistedReportFlags &&
+      !resultsEl.classList.contains('hidden') &&
+      hasSavedReportForActions(lastPersistedModerationResult)
+    ) {
+      renderResults(
+        lastPersistedModerationResult,
+        lastReportContext.apiOrigin,
+        lastPersistedReportFlags,
+      );
+    }
+  }
   if (changes.userLocation && !statePickerBusy()) {
     const next = changes.userLocation.newValue;
     if (hasValidUserLocation(next)) setPickerValues(next);
@@ -1872,6 +1902,20 @@ function buildReportActionsHtml(result, apiOrigin, flags) {
     );
   }
 
+  /**
+   * @returns {string}
+   */
+  function reportHistorySelectHtml() {
+    const count = cachedReportHistory.length;
+    const disabled = count === 0 ? ' disabled' : '';
+    const placeholder = count > 0 ? 'History' : 'History (0)';
+    let options = `<option value="" selected>${escapeHtml(placeholder)}</option>`;
+    cachedReportHistory.forEach((entry, index) => {
+      options += `<option value="${index}">${escapeHtml(formatReportHistoryOptionLabel(entry))}</option>`;
+    });
+    return `<select class="secondary small-btn report-history-select" aria-label="Recent moderation reports" title="Open one of your last 5 saved reports in a new tab"${disabled}>${options}</select>`;
+  }
+
   const parts = ['<div class="report-actions">'];
   if (canOpen) {
     parts.push(
@@ -1887,6 +1931,7 @@ function buildReportActionsHtml(result, apiOrigin, flags) {
     parts.push(
       `<button type="button" class="secondary small-btn review-decision-btn">${REVIEW_THIS_REPORT_LABEL}</button>`,
     );
+    parts.push(reportHistorySelectHtml());
     parts.push(
       '<button type="button" class="secondary small-btn options-toggle-btn">Options</button>',
     );
@@ -2269,6 +2314,29 @@ resultsEl.addEventListener('click', (e) => {
   });
 });
 
+resultsEl.addEventListener('change', (e) => {
+  const target = e.target;
+  if (!(target instanceof HTMLSelectElement)) return;
+  if (!target.classList.contains('report-history-select') || !resultsEl.contains(target)) return;
+  const rawIndex = target.value;
+  target.value = '';
+  if (rawIndex === '') return;
+  const index = Number(rawIndex);
+  const entry = cachedReportHistory[index];
+  if (!entry) {
+    setStatus('Report history entry not found.', true);
+    return;
+  }
+  const url = resolveHistoryEntryOpenUrl(entry);
+  if (!url) {
+    setStatus('Could not open report URL from history.', true);
+    return;
+  }
+  chrome.tabs.create({ url }).catch((err) => {
+    setStatus(err instanceof Error ? err.message : String(err), true);
+  });
+});
+
 /** Scroll the results section into view after new content (side panel body scroll). */
 function scrollResultsIntoView() {
   if (!resultsEl || resultsEl.classList.contains('hidden')) return;
@@ -2458,6 +2526,13 @@ async function handleModerateButtonClick() {
       reportEmailEnabled: settings.reportEmailEnabled,
       reportOpenTabEnabled: settings.reportOpenTabEnabled,
     };
+    if (!isModerationFailureResult(response.result) && hasSavedReportForActions(response.result)) {
+      const nextHistory = await recordReportHistoryEntry({
+        result: response.result,
+        apiOrigin: response.meta?.apiOrigin,
+      });
+      if (nextHistory) cachedReportHistory = nextHistory;
+    }
     renderResults(response.result, response.meta?.apiOrigin, reportFlags);
     if (!isModerationFailureResult(response.result)) {
       await persistLastSuccessfulModerationKey(requestKey);
@@ -2969,6 +3044,7 @@ restoreLastSuccessfulModerationKeyFromSession()
     }
   })
   .then(() => refreshSharedPoolStatusHint())
+  .then(() => refreshCachedReportHistory())
   .then(() => syncFocusedTabModerationPolicy())
   .then(() => syncPickContentButton())
   .then(() => navigateToNextdoorFeedOnPanelOpen())

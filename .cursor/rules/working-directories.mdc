@@ -20,3 +20,9 @@ When running shell commands, **state the working directory** (or `cd` there firs
 Extension **Options → Local dev** → API `http://127.0.0.1:3001`. Production profile hits `https://www.airesearchdog.net` (no local stack).
 
 In replies, prefix runnable steps with the folder, e.g. **From `rag-moderation-extension`:** `npm run dev`.
+
+## Chrome unpacked — always state the folder
+
+After **any** extension code/doc change, or whenever you give **Load unpacked / Reload / side panel test** steps, include an explicit line:
+
+**Unpacked dev load:** `<absolute path to repo root>` (folder containing top-level `manifest.json`). Tom’s usual clone: `c:\Users\Tom\Cursor\MyApps\rag-moderation-extension`. Do **not** point at `dist/store/` unless the user is explicitly testing the store-shaped package (`npm run package:store`).
