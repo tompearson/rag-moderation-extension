@@ -62,6 +62,7 @@ import {
   EXTENSION_PRIVACY_POLICY_URL,
   EXTENSION_TERMS_URL,
   EXTENSION_HOW_TO_MODERATE_URL,
+  CHROME_WEB_STORE_EXTENSION_URL,
   EXTENSION_HOW_TO_MODERATE_INVITE_URL,
 } from '../lib/geminiKeyUserHelp.js';
 import {
@@ -641,11 +642,10 @@ function refreshInvitePreview() {
   if (invitePreviewSubject) {
     invitePreviewSubject.textContent = INVITE_EMAIL_SUBJECT;
   }
-  const installUrl = resolveInstallGuideUrlForInvite();
   if (invitePreviewBullets) {
     invitePreviewBullets.innerHTML = '';
     const items = [
-      ['Install or get the extension', installUrl],
+      ['Get the extension', CHROME_WEB_STORE_EXTENSION_URL],
       ['How to moderate user posts', EXTENSION_HOW_TO_MODERATE_INVITE_URL],
       ['Privacy policy', EXTENSION_PRIVACY_POLICY_URL],
     ];
