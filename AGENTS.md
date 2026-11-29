@@ -41,6 +41,38 @@ Whenever you change extension code, give **Chrome reload / test** steps, or expl
 
 Example: **Unpacked dev load:** `c:\Users\Tom\Cursor\MyApps\rag-moderation-extension` → `chrome://extensions` → **Reload** → close and reopen the side panel.
 
+### Shared-pool trial counter — always show the Console code
+
+Whenever you tell the user to **set trial over**, **reset the trial**, change **`sharedPoolModerationsUsed`**, or similar (in prose **or** in test/repro steps), **always include the exact copy-paste Console lines** in the same message. Do not refer to the counter only in words (e.g. “set to 5”) without the code block.
+
+Run from extension DevTools: **Options** tab → **F12** → **Console** (see shared-pool debug docs when published).
+
+**Read:**
+
+```javascript
+(await chrome.storage.local.get('sharedPoolModerationsUsed')).sharedPoolModerationsUsed
+```
+
+**Full trial (5 moderations left):**
+
+```javascript
+await chrome.storage.local.set({ sharedPoolModerationsUsed: 0 })
+```
+
+**Trial over:**
+
+```javascript
+await chrome.storage.local.set({ sharedPoolModerationsUsed: 5 })
+```
+
+**One moderation left:**
+
+```javascript
+await chrome.storage.local.set({ sharedPoolModerationsUsed: 4 })
+```
+
+(`set` resolves to `undefined` = success.) Reopen the side panel after changes. Use **no BYOK key** when testing shared-pool UI.
+
 ## Release & Web Store
 
 - **Overview:** [docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md](docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md)

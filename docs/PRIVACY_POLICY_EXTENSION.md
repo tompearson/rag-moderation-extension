@@ -91,6 +91,7 @@ If you set a **Custom** API origin in Options (for local development or another 
 
 - **Email report:** sends report id and recipient email to airesearchdog’s API; the service then sends the report **to the address you saved** (any domain you choose).  
 - **Review this report:** sends your comment, report id, session id, and optional reporter email to airesearchdog’s API; you may receive a short acknowledgement at that reporter email.
+- **Email my reports (trial complete):** when your free shared-pool trial ends, you may choose to receive a thank-you email with links to up to **5** saved moderation reports from your **report history** (report ids and your email address are sent to airesearchdog’s API; the service emails links only, not a re-moderation).
 
 The extension uses **HTTPS only** for the moderation API—it does **not** accept post content by SMTP. **Email report** sends a copy to the **report email you saved** in the extension (any address you choose).
 

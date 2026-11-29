@@ -7,6 +7,10 @@ import {
   parseReportHistoryList,
   resolveHistoryEntryOpenUrl,
   isHttpUrl,
+  moderationIdsFromReportHistory,
+  reportHistoryHasEmailableReports,
+  parseModerationIdFromViewUrl,
+  buildHistoryEmailPayloadItems,
 } from '../lib/reportHistory.js';
 
 const savedResult = {
@@ -92,5 +96,24 @@ assert.doesNotMatch(label, /javascript|post content/i);
 
 const openUrl = resolveHistoryEntryOpenUrl(parsed[0]);
 assert.ok(openUrl && isHttpUrl(openUrl));
+
+const uuid = '11111111-1111-4111-8111-111111111111';
+const viewUrl = `https://www.airesearchdog.net/api/get-reports?action=view&id=${uuid}&layout=email`;
+assert.equal(parseModerationIdFromViewUrl(viewUrl), uuid);
+
+const historySample = [
+  { moderationHistoryId: 'mh-1', id: 'mh-1', url: 'https://x.test', decision: 'Keep', savedAt: 1 },
+  {
+    moderationHistoryId: null,
+    id: uuid,
+    url: viewUrl,
+    decision: 'Remove',
+    savedAt: 2,
+  },
+];
+assert.deepEqual(moderationIdsFromReportHistory(historySample), ['mh-1', uuid]);
+assert.equal(reportHistoryHasEmailableReports(historySample), true);
+assert.equal(buildHistoryEmailPayloadItems(historySample).length, 2);
+assert.equal(reportHistoryHasEmailableReports([]), false);
 
 console.log('test-report-history.mjs: ok');

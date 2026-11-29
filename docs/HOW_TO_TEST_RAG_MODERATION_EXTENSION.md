@@ -135,6 +135,8 @@ Mark each row Pass / Fail / Skip.
 | Email report | Report email on → **Email report** | Success status; mail received |
 | Review | **Review this report** → rating → **Send it** | Success; modal closes |
 | History | Moderate several saved reports → **History** dropdown | Up to 5 entries (date/time · decision); pick one → new tab opens report; persists after Chrome restart; cleared by **Reset to clean state** |
+| Trial end — Paste swap | Use 5th shared-pool moderate (no BYOK) with saved reports | **Paste** becomes **Email my reports**; clicking runs same flow as trial popup; add BYOK key in Options → label returns to **Paste** |
+| Trial end — history email popup | On 5th trial moderate with history, **or** reopen side panel while trial already over with history | Same **Your free trial is complete** modal: **Yes, email my reports** / **Cancel** (after feed location confirmed; not stacked on location modal) |
 | No saved id | If hint shown | UI explains need for saved Production report |
 
 ### H. Options (sideload / store)

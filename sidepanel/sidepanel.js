@@ -19,6 +19,9 @@ import {
   recordReportHistoryEntry,
   formatReportHistoryOptionLabel,
   resolveHistoryEntryOpenUrl,
+  moderationIdsFromReportHistory,
+  reportHistoryHasEmailableReports,
+  buildHistoryEmailPayloadItems,
 } from '../lib/reportHistory.js';
 import {
   isModerationFailureResult,
@@ -28,7 +31,10 @@ import {
   geminiQuotaResultsHintHtml,
   sanitizeModerationReason,
 } from '../lib/moderationResult.js';
-import { postShareReportEmail } from '../lib/shareReportEmailClient.js';
+import {
+  postShareReportEmail,
+  postShareReportHistoryEmail,
+} from '../lib/shareReportEmailClient.js';
 import { fetchFeedbackExists, postSubmitFeedback } from '../lib/submitFeedbackClient.js';
 import { getOrCreateFeedbackSessionId } from '../lib/feedbackSession.js';
 import {
@@ -63,6 +69,7 @@ import {
 } from '../lib/geminiByok.js';
 import {
   SHARED_POOL_STORAGE_KEY,
+  SHARED_POOL_MODERATION_LIMIT,
   canUseSharedPoolForModeration,
   formatSharedPoolRemainingLabel,
   getSharedPoolModerationsUsed,
@@ -152,6 +159,15 @@ import {
   stripMarkdownLinksToPlainText,
 } from '../lib/moderationLinkedHtml.js';
 
+const trialEndedHistoryModal = document.getElementById('trial-ended-history-modal');
+const trialEndedHistoryYes = document.getElementById('trial-ended-history-yes');
+const trialEndedHistoryCancel = document.getElementById('trial-ended-history-cancel');
+const trialEndedHistoryClose = document.getElementById('trial-ended-history-close');
+const confirmHistoryEmailModal = document.getElementById('confirm-history-email-modal');
+const confirmHistoryEmailModalDesc = document.getElementById('confirm-history-email-modal-desc');
+const confirmHistoryEmailSend = document.getElementById('confirm-history-email-send');
+const confirmHistoryEmailCancel = document.getElementById('confirm-history-email-cancel');
+const confirmHistoryEmailClose = document.getElementById('confirm-history-email-close');
 const nextdoorNavigateModal = document.getElementById('nextdoor-navigate-modal');
 const nextdoorNavigateModalDesc = document.getElementById('nextdoor-navigate-modal-desc');
 const nextdoorNavigateNow = document.getElementById('nextdoor-navigate-now');
@@ -405,9 +421,6 @@ let lastPersistedModerationResult = null;
 /** @type {{ reportEmailEnabled: boolean; reportOpenTabEnabled: boolean }} */
 let lastPersistedReportFlags = { reportEmailEnabled: true, reportOpenTabEnabled: true };
 
-/** @type {boolean} */
-let lastNonNextdoorWorkbenchHintShown = false;
-
 const workbenchPersist = createDebouncedWorkbenchPersist(async (record) => {
   try {
     if (!workbenchRecordHasPayload(record)) return;
@@ -559,7 +572,7 @@ function currentFeedLocationForRequestKey() {
   return resolveStoredUserLocation(locationPicker.getValue());
 }
 
-/** @type {'onboarding' | 'sendReport'} */
+/** @type {'onboarding' | 'sendReport' | 'sendReportHistory'} */
 let reportEmailModalMode = 'onboarding';
 /** @type {HTMLButtonElement | null} */
 let pendingEmailReportButton = null;
@@ -585,6 +598,10 @@ function syncMainPanelBlocked() {
     moderationQueueModal && !moderationQueueModal.classList.contains('hidden');
   const autoBehaviorsTrialOpen =
     autoBehaviorsTrialModal && !autoBehaviorsTrialModal.classList.contains('hidden');
+  const trialHistoryOpen =
+    trialEndedHistoryModal && !trialEndedHistoryModal.classList.contains('hidden');
+  const confirmHistoryEmailOpen =
+    confirmHistoryEmailModal && !confirmHistoryEmailModal.classList.contains('hidden');
   const blocked =
     locationOpen ||
     emailOpen ||
@@ -592,7 +609,9 @@ function syncMainPanelBlocked() {
     contactOpen ||
     nextdoorNavOpen ||
     moderationQueueOpen ||
-    autoBehaviorsTrialOpen;
+    autoBehaviorsTrialOpen ||
+    trialHistoryOpen ||
+    confirmHistoryEmailOpen;
   mainPanel.classList.toggle('blocked', blocked);
   mainPanel.setAttribute('aria-hidden', blocked ? 'true' : 'false');
 }
@@ -625,7 +644,24 @@ function setReportEmailRemoveVisible(show) {
 
 function applyReportEmailModalMode(mode, { hasSavedEmail = false } = {}) {
   reportEmailModalMode = mode;
-  reportEmailModalCard?.classList.toggle('email-send-mode', mode === 'sendReport');
+  reportEmailModalCard?.classList.toggle(
+    'email-send-mode',
+    mode === 'sendReport' || mode === 'sendReportHistory',
+  );
+  if (mode === 'sendReportHistory') {
+    if (reportEmailModalTitle) reportEmailModalTitle.textContent = 'Email your trial reports';
+    if (reportEmailModalDesc) {
+      reportEmailModalDesc.textContent =
+        'Enter your email address. We will send a thank-you message with links to your saved trial reports (up to five).';
+    }
+    if (reportEmailSave) {
+      reportEmailSave.textContent = 'Send it';
+      reportEmailSave.classList.add('primary');
+    }
+    if (reportEmailNotNow) reportEmailNotNow.textContent = 'Cancel';
+    setReportEmailRemoveVisible(hasSavedEmail);
+    return;
+  }
   if (mode === 'sendReport') {
     if (reportEmailModalTitle) reportEmailModalTitle.textContent = 'Email report';
     if (reportEmailModalDesc) {
@@ -687,7 +723,7 @@ async function dismissReportEmailPrompt() {
 }
 
 async function dismissReportEmailModal() {
-  if (reportEmailModalMode === 'sendReport') {
+  if (reportEmailModalMode === 'sendReport' || reportEmailModalMode === 'sendReportHistory') {
     closeReportEmailModal();
     return;
   }
@@ -706,6 +742,19 @@ async function removeSavedReportEmailFromModal() {
 async function saveReportEmailFromModal() {
   setReportEmailModalError('');
   const raw = normalizeReportEmail(reportEmailInput.value);
+  if (reportEmailModalMode === 'sendReportHistory') {
+    if (!raw || !isValidReportEmail(raw)) {
+      setReportEmailModalError('Enter a valid email address.');
+      return;
+    }
+    await saveSettingsPatch({
+      reportShareRecipientEmail: raw,
+      reportEmailPromptComplete: true,
+    });
+    closeReportEmailModal();
+    await sendReportHistoryEmailFlow(raw);
+    return;
+  }
   if (reportEmailModalMode === 'sendReport') {
     if (!raw || !isValidReportEmail(raw)) {
       setReportEmailModalError('Enter a valid email address.');
@@ -1262,9 +1311,11 @@ async function refreshSharedPoolStatusHint() {
       statusEl.classList.add('status-info');
       fillSharedPoolTrialEndedContent(statusEl);
     }
+    await syncPasteContentButton(settings);
     return;
   }
   setInfoStatus(sharedPoolActiveStatusMessage(remaining));
+  await syncPasteContentButton(settings);
 }
 
 async function refreshByokBadge(settingsIn) {
@@ -1340,6 +1391,7 @@ async function syncSidePanelFromStorage() {
   }
   syncPickContentButton();
   await refreshModerateToolbarButton(refreshed);
+  await syncPasteContentButton(refreshed);
 }
 
 async function maybeMigrateStoredLocation(settings) {
@@ -1366,6 +1418,7 @@ async function initLocationUi() {
   setPickerValues(refreshed.userLocation);
   showLocationModal(false);
   await maybeShowReportEmailModal();
+  await maybeShowTrialEndedHistoryOnPanelOpen();
 }
 
 modalSave.addEventListener('click', async () => {
@@ -1377,6 +1430,7 @@ modalSave.addEventListener('click', async () => {
     locationPicker.setValue(selected);
     showLocationModal(false);
     await maybeShowReportEmailModal();
+    await maybeShowTrialEndedHistoryOnPanelOpen();
   } catch (err) {
     setModalError(err instanceof Error ? err.message : String(err));
   }
@@ -1408,6 +1462,16 @@ reportEmailRemove?.addEventListener('click', () => {
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
+  if (trialEndedHistoryModal && !trialEndedHistoryModal.classList.contains('hidden')) {
+    e.preventDefault();
+    closeTrialEndedHistoryModal();
+    return;
+  }
+  if (confirmHistoryEmailModal && !confirmHistoryEmailModal.classList.contains('hidden')) {
+    e.preventDefault();
+    finishConfirmHistoryEmailDialog('cancel');
+    return;
+  }
   if (extensionContactModal && !extensionContactModal.classList.contains('hidden')) {
     e.preventDefault();
     hideExtensionContactModal();
@@ -1484,6 +1548,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes[REPORT_HISTORY_STORAGE_KEY]) {
     cachedReportHistory = parseReportHistoryList(changes[REPORT_HISTORY_STORAGE_KEY].newValue);
+    void syncPasteContentButton();
     if (
       lastPersistedModerationResult &&
       lastPersistedReportFlags &&
@@ -1510,7 +1575,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
     changes[STORAGE_KEYS.ragProvider] ||
     changes[SHARED_POOL_STORAGE_KEY]
   ) {
-    syncSidePanelFromStorage().catch(() => {});
+    syncSidePanelFromStorage()
+      .then(() => maybeShowTrialEndedHistoryOnPanelOpen())
+      .catch(() => {});
   }
   if (changes.userLocation || changes.locationOnboardingComplete) {
     loadSettings().then((s) => {
@@ -1574,27 +1641,21 @@ nextdoorNavigateNow?.addEventListener('click', () => finishNextdoorNavigateDialo
 nextdoorNavigateCancel?.addEventListener('click', () => finishNextdoorNavigateDialog('cancel'));
 nextdoorNavigateClose?.addEventListener('click', () => finishNextdoorNavigateDialog('cancel'));
 
+trialEndedHistoryYes?.addEventListener('click', () => {
+  closeTrialEndedHistoryModal();
+  void startEmailReportHistoryFlow().catch((err) => {
+    setStatus(err instanceof Error ? err.message : String(err), true);
+  });
+});
+trialEndedHistoryCancel?.addEventListener('click', () => closeTrialEndedHistoryModal());
+trialEndedHistoryClose?.addEventListener('click', () => closeTrialEndedHistoryModal());
+
 /** Refresh Moderate when the focused tab changes; keep draft and results (Clear content resets). */
 async function syncFocusedTabModerationPolicy() {
   await flushWorkbenchToSession();
   await maybeRestoreWorkbenchIfFieldsEmpty();
-  const onNextdoor = await isFocusedTabNextdoorInPanelWindow();
-  let hasWorkbench =
-    !!contentInput.value.trim() ||
-    !!postContextInput.value.trim() ||
-    lastPersistedModerationResult !== null;
-  if (!hasWorkbench) {
-    hasWorkbench = await sessionWorkbenchHasPayload();
-  }
-  if (onNextdoor) {
-    lastNonNextdoorWorkbenchHintShown = false;
-  } else if (hasWorkbench && !lastNonNextdoorWorkbenchHintShown) {
-    lastNonNextdoorWorkbenchHintShown = true;
-    setInfoStatus(
-      'Draft kept — switch back to a Nextdoor tab to moderate or pick text. Clear content to start fresh.',
-    );
-  }
   await refreshModerateToolbarButton();
+  await syncPasteContentButton();
 }
 
 /** @returns {Promise<boolean>} */
@@ -1636,6 +1697,177 @@ function showSharedPoolTrialEndedUi() {
   } else {
     statusEl?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
+}
+
+function showTrialEndedHistoryModal(show) {
+  if (!trialEndedHistoryModal) return;
+  trialEndedHistoryModal.classList.toggle('hidden', !show);
+  syncMainPanelBlocked();
+}
+
+function closeTrialEndedHistoryModal() {
+  showTrialEndedHistoryModal(false);
+}
+
+async function shouldOfferTrialEndedHistoryPopup() {
+  const settings = await loadSettings();
+  if (!isFeedLocationConfirmed(settings)) return false;
+  if (modal && !modal.classList.contains('hidden')) return false;
+  if (hasSavedGeminiKey(settings)) return false;
+  if (await canUseSharedPoolForModeration(settings)) return false;
+  if (!reportHistoryHasEmailableReports(cachedReportHistory)) return false;
+  return true;
+}
+
+async function maybeShowTrialEndedHistoryOnPanelOpen() {
+  if (!trialEndedHistoryModal || !trialEndedHistoryModal.classList.contains('hidden')) return;
+  if (!(await shouldOfferTrialEndedHistoryPopup())) return;
+  showTrialEndedHistoryModal(true);
+}
+
+/** @type {((choice: 'send' | 'cancel') => void) | null} */
+let confirmHistoryEmailResolve = null;
+
+function hideConfirmHistoryEmailModal() {
+  confirmHistoryEmailModal?.classList.add('hidden');
+  syncMainPanelBlocked();
+}
+
+function finishConfirmHistoryEmailDialog(/** @type {'send' | 'cancel'} */ choice) {
+  hideConfirmHistoryEmailModal();
+  const resolve = confirmHistoryEmailResolve;
+  confirmHistoryEmailResolve = null;
+  resolve?.(choice);
+}
+
+/**
+ * @param {{ email: string; reportCount: number }} opts
+ * @returns {Promise<'send' | 'cancel'>}
+ */
+function promptConfirmHistoryEmailModal(opts) {
+  if (!confirmHistoryEmailModal) return Promise.resolve('cancel');
+  const count = Math.max(0, Math.min(5, Math.floor(Number(opts.reportCount) || 0)));
+  const email = String(opts.email || '').trim();
+  if (confirmHistoryEmailModalDesc) {
+    confirmHistoryEmailModalDesc.textContent =
+      `Send ${count} saved moderation report link${count === 1 ? '' : 's'} to ${email}? You can request this email again later from Email my reports.`;
+  }
+  confirmHistoryEmailModal.classList.remove('hidden');
+  syncMainPanelBlocked();
+  confirmHistoryEmailSend?.focus();
+  return new Promise((resolve) => {
+    confirmHistoryEmailResolve = resolve;
+  });
+}
+
+confirmHistoryEmailSend?.addEventListener('click', () => finishConfirmHistoryEmailDialog('send'));
+confirmHistoryEmailCancel?.addEventListener('click', () => finishConfirmHistoryEmailDialog('cancel'));
+confirmHistoryEmailClose?.addEventListener('click', () => finishConfirmHistoryEmailDialog('cancel'));
+
+/**
+ * @param {string} email
+ */
+async function sendReportHistoryEmailFlow(email) {
+  const settings = await loadSettings();
+  const api = resolveSettingsApiConfig(settings, isStoreBuild());
+  const apiOrigin = api.apiOrigin;
+  if (!apiOrigin) {
+    setStatus('API origin not configured.', true);
+    return;
+  }
+  const historyItems = buildHistoryEmailPayloadItems(cachedReportHistory);
+  const moderationIds = moderationIdsFromReportHistory(cachedReportHistory);
+  if (historyItems.length === 0) {
+    setStatus('No saved reports in history to email.', true);
+    return;
+  }
+  const permitted = await ensureHostPermission(apiOrigin);
+  if (!permitted) {
+    setStatus(
+      `Host permission required for ${formatApiProfileUiLabel(api)}. Allow access in Options.`,
+      true,
+    );
+    return;
+  }
+  const sendCount = Math.max(historyItems.length, moderationIds.length);
+  setStatus(`Sending ${sendCount} report${sendCount === 1 ? '' : 's'} to ${email}…`);
+  try {
+    const sendResult = await postShareReportHistoryEmail(apiOrigin, {
+      moderationIds,
+      historyItems,
+      email,
+    });
+    if (!sendResult.emailSent) {
+      setStatus('Reports could not be emailed (check server Resend config).', true);
+      return;
+    }
+    const count = sendResult.reportCount ?? sendCount;
+    const delivered = sendResult.emailedTo || email;
+    setStatus(`Trial reports emailed to ${delivered} (${count} report${count === 1 ? '' : 's'}).`);
+    await syncPasteContentButton();
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : String(err), true);
+    await syncPasteContentButton();
+  }
+}
+
+async function startEmailReportHistoryFlow() {
+  const reportCount = buildHistoryEmailPayloadItems(cachedReportHistory).length;
+  if (reportCount === 0) {
+    setStatus('No saved reports in history to email.', true);
+    return;
+  }
+  const settings = await loadSettings();
+  const saved = normalizeReportEmail(settings.reportShareRecipientEmail);
+  if (saved && isValidReportEmail(saved)) {
+    const choice = await promptConfirmHistoryEmailModal({ email: saved, reportCount });
+    if (choice !== 'send') return;
+    await sendReportHistoryEmailFlow(saved);
+    return;
+  }
+  pendingEmailReportButton = null;
+  applyReportEmailModalMode('sendReportHistory', {
+    hasSavedEmail: !!(saved && isValidReportEmail(saved)),
+  });
+  reportEmailInput.value = settings.reportShareRecipientEmail || '';
+  showReportEmailModal(true);
+}
+
+/**
+ * @param {import('../lib/userSettings.js').ExtensionSettings} [settingsIn]
+ */
+async function syncPasteContentButton(settingsIn) {
+  if (!(pasteContentBtn instanceof HTMLButtonElement)) return;
+  const settings = settingsIn || (await loadSettings());
+  const trialComplete =
+    !hasSavedGeminiKey(settings) && !(await canUseSharedPoolForModeration(settings));
+  if (trialComplete) {
+    pasteContentBtn.dataset.mode = 'emailHistory';
+    pasteContentBtn.textContent = 'Email my reports';
+    const hasHistory = reportHistoryHasEmailableReports(cachedReportHistory);
+    pasteContentBtn.disabled = !hasHistory;
+    pasteContentBtn.title = hasHistory
+      ? 'Email your recent moderation reports (you can send again)'
+      : 'No saved moderation reports in history to email.';
+  } else {
+    pasteContentBtn.dataset.mode = 'paste';
+    pasteContentBtn.textContent = 'Paste';
+    pasteContentBtn.disabled = false;
+    pasteContentBtn.title = 'Paste from clipboard';
+  }
+}
+
+/**
+ * @param {import('../lib/userSettings.js').ExtensionSettings} settings
+ * @param {boolean} wasOnSharedPool
+ * @param {number} usedBefore
+ */
+async function maybeOfferTrialEndedHistoryAfterModeration(settings, wasOnSharedPool, usedBefore) {
+  if (!wasOnSharedPool) return;
+  if (usedBefore >= SHARED_POOL_MODERATION_LIMIT) return;
+  if (await canUseSharedPoolForModeration(settings)) return;
+  await syncPasteContentButton(settings);
+  await maybeShowTrialEndedHistoryOnPanelOpen();
 }
 
 function setGeminiQuotaHelpStatus(byokWasOn = false) {
@@ -2500,6 +2732,8 @@ async function handleModerateButtonClick() {
   }
 
   const timeoutSec = settings.moderateTimeoutSec;
+  const wasOnSharedPool = !hasSavedGeminiKey(settings);
+  const usedBefore = wasOnSharedPool ? await getSharedPoolModerationsUsed() : 0;
   const requestId = crypto.randomUUID();
   activeModerationRequestId = requestId;
   startModerationProgress(timeoutSec);
@@ -2537,6 +2771,8 @@ async function handleModerateButtonClick() {
     if (!isModerationFailureResult(response.result)) {
       await persistLastSuccessfulModerationKey(requestKey);
       updateModerateBtnPrompt();
+      const settingsAfter = await loadSettings();
+      await maybeOfferTrialEndedHistoryAfterModeration(settingsAfter, wasOnSharedPool, usedBefore);
     }
     if (isModerationFailureResult(response.result)) {
       const reason = sanitizeModerationReason(String(response.result?.reason || ''));
@@ -2614,7 +2850,6 @@ function clearModerationContentFields() {
   contentInput.value = '';
   postContextInput.value = '';
   lastPersistedModerationResult = null;
-  lastNonNextdoorWorkbenchHintShown = false;
   void persistLastSuccessfulModerationKey(null);
   void clearAllWorkbenchState();
   resultsEl.classList.add('hidden');
@@ -2909,6 +3144,12 @@ function pasteFromClipboard() {
 }
 
 pasteContentBtn.addEventListener('click', () => {
+  if (pasteContentBtn instanceof HTMLButtonElement && pasteContentBtn.dataset.mode === 'emailHistory') {
+    void startEmailReportHistoryFlow().catch((err) => {
+      setStatus(err instanceof Error ? err.message : String(err), true);
+    });
+    return;
+  }
   pasteFromClipboard();
 });
 
@@ -2997,7 +3238,9 @@ document.addEventListener('visibilitychange', () => {
     navigateToNextdoorFeedOnPanelOpen().catch(() => {});
     void runAutoModerateOfferCheck();
     requestDismissStalePickModes();
-    syncSidePanelFromStorage().catch(() => {});
+    syncSidePanelFromStorage()
+      .then(() => maybeShowTrialEndedHistoryOnPanelOpen())
+      .catch(() => {});
     syncFocusedTabModerationPolicy().catch(() => {});
   }
 });
@@ -3045,6 +3288,8 @@ restoreLastSuccessfulModerationKeyFromSession()
   })
   .then(() => refreshSharedPoolStatusHint())
   .then(() => refreshCachedReportHistory())
+  .then(() => syncPasteContentButton())
+  .then(() => maybeShowTrialEndedHistoryOnPanelOpen())
   .then(() => syncFocusedTabModerationPolicy())
   .then(() => syncPickContentButton())
   .then(() => navigateToNextdoorFeedOnPanelOpen())

@@ -26,3 +26,7 @@ In replies, prefix runnable steps with the folder, e.g. **From `rag-moderation-e
 After **any** extension code/doc change, or whenever you give **Load unpacked / Reload / side panel test** steps, include an explicit line:
 
 **Unpacked dev load:** `<absolute path to repo root>` (folder containing top-level `manifest.json`). Tom’s usual clone: `c:\Users\Tom\Cursor\MyApps\rag-moderation-extension`. Do **not** point at `dist/store/` unless the user is explicitly testing the store-shaped package (`npm run package:store`).
+
+## Shared-pool trial counter — always show Console code
+
+If the reply mentions **trial over**, **resetting the shared pool**, **`sharedPoolModerationsUsed`**, or setting **how many trial moderations are used**, include a **fenced `javascript` code block** with the exact `chrome.storage.local.get` / `set` lines — never only prose like “set trial to 5”. At minimum include **read**, **0** (full trial), and **5** (trial over) when those states are relevant. Console context: extension **Options** → **F12** → **Console**.

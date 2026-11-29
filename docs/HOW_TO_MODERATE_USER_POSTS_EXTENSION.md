@@ -62,7 +62,7 @@ You can change the state later from the **Feed location** control at the top of 
 
 All three methods fill **Content to moderate**. Use whichever fits the page:
 
-**Paste.** Copy the post or comment text on the platform, then click **Paste** next to the content field (or paste with the keyboard). Good when the site makes copying easy.
+**Paste.** Copy the post or comment text on the platform, then click **Paste** next to the content field (or paste with the keyboard). Good when the site makes copying easy. When your **free shared-pool trial** is complete (and you have not saved your own Gemini key), this control changes to **Email my reports** so you can receive links to your saved trial reports by email; after you save a Gemini key in Options it becomes **Paste** again.
 
 **Click on Text to Moderate.** Click **Click on Text to Moderate**, then click the post or comment block on the page—or drag to select text. The extension reads that text into the panel. Chrome may ask for permission to access the tab; approve when prompted. Turn pick mode off by clicking the button again if you need to.
 

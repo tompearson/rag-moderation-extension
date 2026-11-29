@@ -29,6 +29,49 @@
     </div>
 
     <div
+      id="trial-ended-history-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="trial-ended-history-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-card-header">
+          <h2 id="trial-ended-history-modal-title">Your free trial is complete</h2>
+          <button type="button" id="trial-ended-history-close" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <p id="trial-ended-history-modal-desc" class="muted">
+          You have used all five free shared-pool moderations on this install. Would you like us to email your saved
+          moderation reports (up to five) so you have them for your records?
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="trial-ended-history-yes" class="primary">Yes, email my reports</button>
+          <button type="button" id="trial-ended-history-cancel" class="secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="confirm-history-email-modal"
+      class="modal hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-history-email-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-card-header">
+          <h2 id="confirm-history-email-modal-title">Email your trial reports?</h2>
+          <button type="button" id="confirm-history-email-close" class="modal-close" aria-label="Close">×</button>
+        </div>
+        <p id="confirm-history-email-modal-desc" class="muted"></p>
+        <div class="modal-actions">
+          <button type="button" id="confirm-history-email-send" class="primary">Send email</button>
+          <button type="button" id="confirm-history-email-cancel" class="secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <div
       id="auto-behaviors-trial-modal"
       class="modal hidden"
       role="dialog"
