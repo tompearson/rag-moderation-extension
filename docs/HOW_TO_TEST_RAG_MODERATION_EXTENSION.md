@@ -101,6 +101,9 @@ Mark each row Pass / Fail / Skip.
 | Context menu | Select text → **Send selection to RAG Moderation** | Panel opens/focuses with text |
 | Post context | Open **Post context** → enter text | Field holds text; **Moderate** succeeds |
 | Clear | **Clear content** | Field empty |
+| Workbench — tab switch | Run **Moderate** → open another tab (e.g. **Open full report**) → return to Nextdoor | Draft + **Results** still in panel; **Moderate** works when Nextdoor tab is focused |
+| Workbench — panel reload | Same as above → close side panel and reopen (or reload extension) | Draft + **Results** restore from session until browser session ends |
+| Workbench — explicit reset | **Clear content** | Fields empty; results hidden; session workbench cleared |
 
 ![Pick mode active](/extension/images/how-to-moderate-walkthrough-02-pick-mode.png)
 

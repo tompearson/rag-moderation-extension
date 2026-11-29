@@ -133,7 +133,9 @@ If **Copy** does nothing, allow clipboard access when Chrome prompts, or select 
 
 ## After a run: clear, stop, or repeat {#after-a-run}
 
-**Clear content** empties the content field (and related draft state) so you can moderate the next item without stale text.
+While the **side panel stays open** in the same browser session, it **keeps your draft text, post context, and last moderation results** if you switch to another tab (for example to open a full report or read email) or if Chrome reloads the panel. **Closing the side panel** clears that draft (same idea as starting fresh the next day when the browser session ends). **Moderate** still requires a Nextdoor tab in the window when you click it.
+
+**Clear content** empties the content field, hides results, and resets the saved workbench so you can moderate the next item without stale text.
 
 **Stop** cancels an in-flight request.
 

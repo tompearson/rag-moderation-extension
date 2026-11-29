@@ -24,7 +24,7 @@ This doc explains why **sideload testers** often need per-machine setup while **
 
 | Install path | Who | Extension ID | Shared-pool reCAPTCHA |
 |--------------|-----|--------------|------------------------|
-| **Chrome / Edge Web Store** (future public install) | All store users | **One ID** for the published listing — same for everyone on that store | Add **that store ID once** to `lib/recaptcha-bridge-extension-ids.json` → sync + deploy — **no per-user IDs** |
+| **Chrome / Edge Web Store** ([listing](https://chromewebstore.google.com/detail/rag-moderation-assistant/pdblhmdlmipoibmpinedjigjddfbbjci)) | All store users | **`pdblhmdlmipoibmpinedjigjddfbbjci`** (one ID for everyone on that listing) | Allowlisted in `lib/recaptcha-bridge-extension-ids.json` — sync + **`deploy:prod`** to activate on production bridge |
 | **Sideload** — unzip + **Load unpacked** | Testers, devs | **Often different** per computer and per folder path | Each distinct unpacked ID must be on the allowlist **or** the tester uses **BYOK** |
 | **Dev** — Load unpacked on **repo root** | Maintainers | Another ID (path-based) | Same as sideload — allowlist or BYOK |
 
@@ -100,11 +100,16 @@ Canonical list in git: `lib/recaptcha-bridge-extension-ids.json`.
 | Same ZIP as sideload (`dist/rag-moderation-assistant.zip`) | Packaging does **not** change the store ID; Google assigns it at publish time |
 | Scale | **Add the store ID once** to the reCAPTCHA allowlist — every store install works for shared-pool **Moderate** without per-user registration |
 
-**After Chrome Web Store accepts the package**
+**Store listing ID (reCAPTCHA allowlist)**
 
-1. Chrome Web Store Developer Dashboard → **RAG Moderation Assistant** → note **ID**.
-2. Add that ID to `lib/recaptcha-bridge-extension-ids.json` (keep existing sideload/dev IDs until you retire sideload).
-3. `npm run sync:recaptcha-bridge` → commit synced bridge in Universal if you track it → `npm run deploy:prod`.
+- **ID:** `pdblhmdlmipoibmpinedjigjddfbbjci` — already in `lib/recaptcha-bridge-extension-ids.json`.
+- **Ship to production:** `npm run sync:recaptcha-bridge` (from this repo) → Universal `npm run deploy:prod`.
+
+**After future store republish (if Google ever changed ID — rare)**
+
+1. Chrome Web Store Developer Dashboard → **RAG Moderation Assistant** → confirm **ID** still matches allowlist.
+2. Update `lib/recaptcha-bridge-extension-ids.json` if needed (keep sideload/dev IDs until you retire sideload).
+3. `npm run sync:recaptcha-bridge` → `npm run deploy:prod`.
 4. Smoke: fresh **store** install (not unpacked), shared pool, **Moderate** on production.
 
 Store ID and unpacked `dist/store/` ID are **different** unless you use a fixed packing key (unusual for store submissions). Plan OAuth and any other ID-bound config for **both** during the transition ([STORE_PACKAGING.md § Extension ID](./STORE_PACKAGING.md#extension-id-note), [PROD_AUTH_SPIKE.md](./PROD_AUTH_SPIKE.md)).

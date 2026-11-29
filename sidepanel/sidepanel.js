@@ -110,6 +110,22 @@ import {
   NEXTDOOR_REQUIRED_MSG,
 } from '../lib/moderationDomain.js';
 import {
+  buildWorkbenchRecord,
+  createDebouncedWorkbenchPersist,
+  readWorkbenchFromSession,
+  writeWorkbenchToSession,
+  workbenchRecordHasPayload,
+  SIDE_PANEL_WORKBENCH_SESSION_KEY,
+  WORKBENCH_FLUSH_NOW_MESSAGE,
+  WORKBENCH_UPDATE_MESSAGE,
+  WORKBENCH_APPLY_MESSAGE,
+  parseWorkbenchRecord,
+} from '../lib/sidePanelWorkbench.js';
+import {
+  clearAllWorkbenchState,
+  recordFromWorkbenchApplyMessage,
+} from '../lib/sidePanelWorkbenchSync.js';
+import {
   getAutoBehaviorsTrialOfferSeen,
   markAutoBehaviorsTrialOfferSeen,
   shouldShowAutoBehaviorsTrialOffer,
@@ -352,6 +368,7 @@ async function persistLastSuccessfulModerationKey(key) {
   } catch {
     /* session storage unavailable */
   }
+  scheduleWorkbenchPersist();
 }
 
 async function restoreLastSuccessfulModerationKeyFromSession() {
@@ -363,6 +380,137 @@ async function restoreLastSuccessfulModerationKeyFromSession() {
     }
   } catch {
     /* ignore */
+  }
+}
+
+/** Last moderation result kept for session workbench restore (not live DOM). */
+/** @type {Record<string, unknown> | null} */
+let lastPersistedModerationResult = null;
+
+/** @type {{ reportEmailEnabled: boolean; reportOpenTabEnabled: boolean }} */
+let lastPersistedReportFlags = { reportEmailEnabled: true, reportOpenTabEnabled: true };
+
+/** @type {boolean} */
+let lastNonNextdoorWorkbenchHintShown = false;
+
+const workbenchPersist = createDebouncedWorkbenchPersist(async (record) => {
+  try {
+    if (!workbenchRecordHasPayload(record)) return;
+    await writeWorkbenchToSession(record);
+  } catch {
+    /* session storage unavailable */
+  }
+}, 150);
+
+function collectWorkbenchState() {
+  return buildWorkbenchRecord({
+    content: contentInput.value,
+    postContext: postContextInput.value,
+    lastReportContext,
+    moderationResult: lastPersistedModerationResult,
+    reportFlags: lastPersistedReportFlags,
+    lastSuccessfulModerationKey,
+  });
+}
+
+function mirrorWorkbenchToServiceWorker(record) {
+  if (!workbenchRecordHasPayload(record)) return;
+  chrome.runtime.sendMessage({ type: WORKBENCH_UPDATE_MESSAGE, record }).catch(() => {});
+}
+
+function scheduleWorkbenchPersist() {
+  const record = collectWorkbenchState();
+  mirrorWorkbenchToServiceWorker(record);
+  workbenchPersist.schedule(record);
+}
+
+async function flushWorkbenchToSession() {
+  const record = collectWorkbenchState();
+  try {
+    if (!workbenchRecordHasPayload(record)) return;
+    mirrorWorkbenchToServiceWorker(record);
+    await writeWorkbenchToSession(record);
+  } catch {
+    /* session storage unavailable */
+  }
+}
+
+async function sessionWorkbenchHasPayload() {
+  try {
+    const record = await readWorkbenchFromSession();
+    return !!(record && workbenchRecordHasPayload(record));
+  } catch {
+    return false;
+  }
+}
+
+function workbenchFieldsEmpty() {
+  return !contentInput.value.trim() && !postContextInput.value.trim();
+}
+
+async function restoreWorkbenchFromSession() {
+  try {
+    const record = await readWorkbenchFromSession();
+    if (!record) return;
+    applyWorkbenchRecord(record);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Rehydrate panel when Chrome tore down the document but session still has a draft. */
+async function maybeRestoreWorkbenchIfFieldsEmpty() {
+  if (!workbenchFieldsEmpty()) return;
+  try {
+    const record = await readWorkbenchFromSession();
+    if (!record || !workbenchRecordHasPayload(record)) return;
+    applyWorkbenchRecord(record);
+  } catch {
+    /* ignore */
+  }
+}
+
+function scheduleWorkbenchRestoreRetries() {
+  for (const ms of [150, 400, 1000]) {
+    setTimeout(() => {
+      void maybeRestoreWorkbenchIfFieldsEmpty();
+    }, ms);
+  }
+}
+
+/**
+ * @param {import('../lib/sidePanelWorkbench.js').SidePanelWorkbenchRecord} record
+ */
+function applyWorkbenchRecord(record) {
+  contentInput.value = record.content;
+  postContextInput.value = record.postContext;
+  lastReportContext = { ...record.lastReportContext };
+  void persistLastSuccessfulModerationKey(record.lastSuccessfulModerationKey);
+  lastPersistedReportFlags = { ...record.reportFlags };
+  if (record.moderationResult) {
+    lastPersistedModerationResult = record.moderationResult;
+    renderResults(
+      record.moderationResult,
+      record.lastReportContext.apiOrigin,
+      record.reportFlags,
+    );
+  } else {
+    lastPersistedModerationResult = null;
+    resultsEl.classList.add('hidden');
+  }
+  updateModerateBtnPrompt();
+  syncPickContentButton();
+}
+
+/**
+ * @param {unknown} rawRecord
+ */
+function applyWorkbenchFromPush(rawRecord) {
+  const record = parseWorkbenchRecord(rawRecord);
+  if (!record || !workbenchRecordHasPayload(record)) return;
+  const lostContent = record.content.trim() && !contentInput.value.trim();
+  if (workbenchFieldsEmpty() || lostContent) {
+    applyWorkbenchRecord(record);
   }
 }
 
@@ -1396,25 +1544,25 @@ nextdoorNavigateNow?.addEventListener('click', () => finishNextdoorNavigateDialo
 nextdoorNavigateCancel?.addEventListener('click', () => finishNextdoorNavigateDialog('cancel'));
 nextdoorNavigateClose?.addEventListener('click', () => finishNextdoorNavigateDialog('cancel'));
 
-function clearContentWhenNotOnNextdoor() {
-  if (pickModeInProgress) {
-    abortPickMode({ restoreField: false });
-  }
-  contentInput.value = '';
-  postContextInput.value = '';
-  void persistLastSuccessfulModerationKey(null);
-  resultsEl.classList.add('hidden');
-  stopModerateBtnPrompt();
-  setStatus('');
-  hideModerateBlockedHint();
-  syncPickContentButton();
-}
-
-/** Drop captured text when the focused tab is not Nextdoor; refresh Moderate. */
+/** Refresh Moderate when the focused tab changes; keep draft and results (Clear content resets). */
 async function syncFocusedTabModerationPolicy() {
+  await flushWorkbenchToSession();
+  await maybeRestoreWorkbenchIfFieldsEmpty();
   const onNextdoor = await isFocusedTabNextdoorInPanelWindow();
-  if (!onNextdoor && (contentInput.value.trim() || postContextInput.value.trim())) {
-    clearContentWhenNotOnNextdoor();
+  let hasWorkbench =
+    !!contentInput.value.trim() ||
+    !!postContextInput.value.trim() ||
+    lastPersistedModerationResult !== null;
+  if (!hasWorkbench) {
+    hasWorkbench = await sessionWorkbenchHasPayload();
+  }
+  if (onNextdoor) {
+    lastNonNextdoorWorkbenchHintShown = false;
+  } else if (hasWorkbench && !lastNonNextdoorWorkbenchHintShown) {
+    lastNonNextdoorWorkbenchHintShown = true;
+    setInfoStatus(
+      'Draft kept — switch back to a Nextdoor tab to moderate or pick text. Clear content to start fresh.',
+    );
   }
   await refreshModerateToolbarButton();
 }
@@ -2179,6 +2327,9 @@ function renderResults(result, apiOrigin, flags) {
   `;
   resultsEl.classList.remove('hidden');
   scrollResultsIntoView();
+  lastPersistedModerationResult = /** @type {Record<string, unknown>} */ ({ ...result });
+  lastPersistedReportFlags = { ...flags };
+  scheduleWorkbenchPersist();
 }
 
 async function handleModerateButtonClick() {
@@ -2387,7 +2538,10 @@ function clearModerationContentFields() {
   }
   contentInput.value = '';
   postContextInput.value = '';
+  lastPersistedModerationResult = null;
+  lastNonNextdoorWorkbenchHintShown = false;
   void persistLastSuccessfulModerationKey(null);
+  void clearAllWorkbenchState();
   resultsEl.classList.add('hidden');
   pendingResultsFocusOnReenter = false;
   stopModerateBtnPrompt();
@@ -2416,9 +2570,11 @@ function clearCaptureField(field) {
   const el = textareaForField(field);
   el.value = '';
   if (field === 'content') {
+    lastPersistedModerationResult = null;
     void persistLastSuccessfulModerationKey(null);
     resultsEl.classList.add('hidden');
     stopModerateBtnPrompt();
+    scheduleWorkbenchPersist();
   }
 }
 
@@ -2434,6 +2590,8 @@ function applyCapturedText(text, field) {
   el.setSelectionRange(0, 0);
   el.scrollTop = 0;
   setStatus('');
+  scheduleWorkbenchPersist();
+  void flushWorkbenchToSession();
 }
 
 /**
@@ -2639,14 +2797,26 @@ function applyContentFromClipboard(text) {
 }
 
 contentInput.addEventListener('paste', () => {
-  requestAnimationFrame(() => updateModerateBtnPrompt());
+  requestAnimationFrame(() => {
+    updateModerateBtnPrompt();
+    scheduleWorkbenchPersist();
+    void flushWorkbenchToSession();
+  });
 });
 
-contentInput.addEventListener('input', () => updateModerateBtnPrompt());
+contentInput.addEventListener('input', () => {
+  updateModerateBtnPrompt();
+  mirrorWorkbenchToServiceWorker(collectWorkbenchState());
+  scheduleWorkbenchPersist();
+});
 
 analysisSelect.addEventListener('change', () => updateModerateBtnPrompt());
 badWordsCheckbox.addEventListener('change', () => updateModerateBtnPrompt());
-postContextInput.addEventListener('input', () => updateModerateBtnPrompt());
+postContextInput.addEventListener('input', () => {
+  updateModerateBtnPrompt();
+  mirrorWorkbenchToServiceWorker(collectWorkbenchState());
+  scheduleWorkbenchPersist();
+});
 
 /** Call readText in the same turn as the click — async/await can drop user activation. */
 function pasteFromClipboard() {
@@ -2690,12 +2860,15 @@ chrome.storage.onChanged.addListener((changes, area) => {
       );
       consumePendingModerationDraft().catch(() => {});
     }
+    if (changes[SIDE_PANEL_WORKBENCH_SESSION_KEY]?.newValue) {
+      void maybeRestoreWorkbenchIfFieldsEmpty();
+    }
     return;
   }
   if (area !== 'local') return;
 });
 
-chrome.runtime.onMessage.addListener((message) => {
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === BYOK_CONTINUE_SHARED_POOL) {
     loadSettings()
       .then(async (s) => {
@@ -2704,6 +2877,14 @@ chrome.runtime.onMessage.addListener((message) => {
         await refreshByokBadge(s);
       })
       .catch(() => {});
+    return false;
+  }
+  if (message?.type === WORKBENCH_FLUSH_NOW_MESSAGE) {
+    void flushWorkbenchToSession().then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (message?.type === WORKBENCH_APPLY_MESSAGE) {
+    applyWorkbenchFromPush(message.record);
     return false;
   }
   if (message?.type === 'ACTIVE_TAB_CHANGED') {
@@ -2720,17 +2901,24 @@ chrome.runtime.onMessage.addListener((message) => {
   return false;
 });
 
-connectSidePanelLifecyclePort();
+connectSidePanelLifecyclePort((msg) => {
+  const record = recordFromWorkbenchApplyMessage(msg);
+  if (record) applyWorkbenchFromPush(record);
+});
 
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && pickModeInProgress) {
-    abortPickMode();
-    setInfoStatus(
-      'Pick paused. Return to the post tab to capture text, or use the text already in the box—Moderate does not require the post tab.',
-    );
+  if (document.visibilityState === 'hidden') {
+    void flushWorkbenchToSession();
+    if (pickModeInProgress) {
+      abortPickMode();
+      setInfoStatus(
+        'Pick paused. Return to the post tab to capture text, or use the text already in the box—Moderate does not require the post tab.',
+      );
+    }
     return;
   }
   if (document.visibilityState === 'visible') {
+    void maybeRestoreWorkbenchIfFieldsEmpty();
     navigateToNextdoorFeedOnPanelOpen().catch(() => {});
     void runAutoModerateOfferCheck();
     requestDismissStalePickModes();
@@ -2760,7 +2948,6 @@ document.documentElement.addEventListener('pointerenter', onSidePanelPointerEnte
 document.documentElement.addEventListener('pointerleave', onSidePanelPointerLeave);
 
 syncMainPanelBlocked();
-navigateToNextdoorFeedOnPanelOpen().catch(() => {});
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'session') return;
   if (changes[PENDING_AUTO_MODERATE_COUNT_SESSION_KEY] || changes[MODERATION_QUEUE_COUNT_SESSION_KEY]) {
@@ -2769,6 +2956,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 requestDismissStalePickModes();
 restoreLastSuccessfulModerationKeyFromSession()
+  .then(() => restoreWorkbenchFromSession())
+  .then(() => {
+    scheduleWorkbenchRestoreRetries();
+  })
   .then(() => refreshConnectionBadge())
   .then(async () => {
     const s = await loadSettings();
@@ -2780,8 +2971,13 @@ restoreLastSuccessfulModerationKeyFromSession()
   .then(() => refreshSharedPoolStatusHint())
   .then(() => syncFocusedTabModerationPolicy())
   .then(() => syncPickContentButton())
+  .then(() => navigateToNextdoorFeedOnPanelOpen())
   .catch(() => {});
 consumePendingDraftOnLoad().catch(() => {});
+
+window.addEventListener('beforeunload', () => {
+  void flushWorkbenchToSession();
+});
 initLocationUi().catch((err) => {
   setStatus(err instanceof Error ? err.message : String(err), true);
 });

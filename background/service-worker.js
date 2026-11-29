@@ -29,6 +29,18 @@ import {
 import { EXTENSION_UI_SYNC } from '../lib/extensionUiSync.js';
 import { registerCloseOptionsWhenSidePanelCloses } from '../lib/sidePanelOptionsCompanion.js';
 import { registerAutoNavMonitor } from '../lib/autoNav.js';
+import {
+  SIDE_PANEL_WORKBENCH_SESSION_KEY,
+  WORKBENCH_FLUSH_NOW_MESSAGE,
+  WORKBENCH_UPDATE_MESSAGE,
+  parseWorkbenchRecord,
+  workbenchRecordHasPayload,
+} from '../lib/sidePanelWorkbench.js';
+import {
+  broadcastWorkbenchApplyToPanel,
+  registerSidePanelWorkbenchPortPush,
+  rememberLatestWorkbenchRecord,
+} from '../lib/sidePanelWorkbenchSync.js';
 
 function onInstalled() {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
@@ -45,6 +57,7 @@ chrome.runtime.onInstalled.addListener(() => {
 registerModerationContextMenu();
 registerAutoNavMonitor();
 registerCloseOptionsWhenSidePanelCloses();
+registerSidePanelWorkbenchPortPush();
 
 dismissStalePickOverlaysForAllTabs().catch(() => {});
 
@@ -53,6 +66,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 });
 
 chrome.tabs.onActivated.addListener(({ tabId }) => {
+  chrome.runtime.sendMessage({ type: WORKBENCH_FLUSH_NOW_MESSAGE }).catch(() => {});
   chrome.tabs
     .get(tabId)
     .then((tab) => {
@@ -62,6 +76,7 @@ chrome.tabs.onActivated.addListener(({ tabId }) => {
       return undefined;
     })
     .catch(() => {});
+  void broadcastWorkbenchApplyToPanel();
   chrome.runtime.sendMessage({ type: 'ACTIVE_TAB_CHANGED' }).catch(() => {});
 });
 
@@ -132,6 +147,17 @@ async function runModeration(settings, payload, requestId, signal) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === WORKBENCH_UPDATE_MESSAGE) {
+    const record = parseWorkbenchRecord(message.record);
+    if (record && workbenchRecordHasPayload(record)) {
+      rememberLatestWorkbenchRecord(record);
+      chrome.storage.session
+        .set({ [SIDE_PANEL_WORKBENCH_SESSION_KEY]: record })
+        .catch(() => {});
+    }
+    return false;
+  }
+
   if (message?.type === EXTENSION_UI_SYNC && sender.tab?.url?.includes('options/options.html')) {
     chrome.runtime.sendMessage({ type: EXTENSION_UI_SYNC }).catch(() => {});
     return false;
