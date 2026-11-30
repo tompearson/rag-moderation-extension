@@ -1,0 +1,43 @@
+---
+description: When the user asks to build/package the ZIP, ask which target (Chrome Web Store vs public sideload).
+alwaysApply: true
+---
+
+# “Build the ZIP” — ask which target
+
+The phrase **build the ZIP** / **package the ZIP** / **new zip** is ambiguous. **Do not run packaging until the user picks a goal** (or their message already states it, e.g. “for Web Store upload”).
+
+Use **AskQuestion** or one short clarifying question if unclear.
+
+## Option A — Chrome Web Store upload (local artifact)
+
+| What | Detail |
+|------|--------|
+| **Goal** | Upload to Chrome Developer Dashboard **Package** tab |
+| **Command** | **From `rag-moderation-extension`:** `npm test` → `npm run package:store` |
+| **Upload this file** | **`dist/rag-moderation-assistant.zip`** (repo root `dist/`, **not** `docs/data/`) |
+| **Also produced** | `dist/store/` (unpacked store tree — **Load unpacked** QA only, **not** the Web Store upload) |
+| **Metadata only** | `docs/data/latest-release.json` (version + SHA256 — **not** the ZIP file) |
+| **Does *not* update** | Public [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) until Option B |
+
+## Option B — Public sideload download (production website)
+
+| What | Detail |
+|------|--------|
+| **Goal** | Users download from **get-latest-extension** on airesearchdog.net |
+| **Command** | **From `rag-moderation-extension`:** `npm run publish:latest-sideload` (tests + `package:store` + guide sync + **Moderation-Tool-Universal** `deploy:prod`) |
+| **Local copy** | Same **`dist/rag-moderation-assistant.zip`**; also copied to Universal `public/extension/downloads/` during package |
+| **Ship** | Requires deploy; extension `git push` alone is **not** enough |
+
+## Option C — Both
+
+Run **A** first for dashboard upload; then **B** (or deploy) when they want production sideload SHA to match — commit `docs/data/latest-release.json` with release-worthy changes.
+
+## Reply checklist
+
+When reporting after a build, always state:
+
+1. **Which target** (Web Store / sideload / both)  
+2. **Absolute path** to `dist/rag-moderation-assistant.zip`  
+3. That **`docs/data/` has JSON only**, not the ZIP  
+4. **SHA256** from `docs/data/latest-release.json` when `package:store` ran

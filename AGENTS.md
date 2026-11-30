@@ -28,6 +28,15 @@ npm run publish:latest-sideload   # package + sync guides + Universal deploy:pro
 npm run verify:store-zip
 ```
 
+### “Build the ZIP” — two different goals (agents must clarify)
+
+| Goal | Command | Where the file lives |
+|------|---------|----------------------|
+| **Chrome Web Store upload** | `npm run package:store` | Upload **`dist/rag-moderation-assistant.zip`** — **not** under `docs/data/` (`docs/data/latest-release.json` is version + SHA only) |
+| **Public sideload on airesearchdog.net** | `npm run publish:latest-sideload` | Same ZIP built locally, then served from Universal after `deploy:prod` — [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) |
+
+If the user says **build the ZIP** without saying which, **ask**: Web Store only, sideload/deploy, or both. Rule: [.cursor/rules/build-zip-disambiguation.mdc](.cursor/rules/build-zip-disambiguation.mdc).
+
 Load unpacked extension: Chrome/Edge → **this folder** (repo root).
 
 ### Unpacked dev load — always tell the user
@@ -87,6 +96,7 @@ When packaging for users: `npm test` → `npm run package:store` → commit `doc
 
 - [.cursor/rules/working-directories.mdc](.cursor/rules/working-directories.mdc) — which directory for each command
 - [.cursor/rules/store-zip-sideload-docs.mdc](.cursor/rules/store-zip-sideload-docs.mdc) — ZIP → production docs pipeline
+- [.cursor/rules/build-zip-disambiguation.mdc](.cursor/rules/build-zip-disambiguation.mdc) — ask Web Store vs sideload when user says “build the ZIP”
 
 ## What not to commit
 
