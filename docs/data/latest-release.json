@@ -1,9 +1,9 @@
 {
-  "version": "0.2.18",
-  "sha256": "be4f18f5a26c741f10ae7e19259383066ba8c2b39bafc5e552ba13931b600357",
-  "builtAt": "2026-11-30T00:29:42.533Z",
+  "version": "0.2.19",
+  "sha256": "2102c4735dcbfe7102eb5731adb7b593e5d5e3f9e228faa28ffe84042329a434",
+  "builtAt": "2026-11-30T15:44:19.342Z",
   "zipFileName": "rag-moderation-assistant.zip",
   "downloadPath": "/extension/downloads/rag-moderation-assistant.zip",
-  "versionedZipFileName": "rag-moderation-assistant-0.2.18.zip",
+  "versionedZipFileName": "rag-moderation-assistant-0.2.19.zip",
   "note": "Unzip the download, then Load unpacked in chrome://extensions — see the developer install guide."
 }
