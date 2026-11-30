@@ -197,7 +197,7 @@ Work through each section. **Save** as you go. Tab names match [Google’s publi
 #### Store listing
 
 - [ ] **Description** — what moderators do: side panel, paste/capture post text, AI-assisted decision + guideline citations (align with [single purpose](#single-purpose)).
-- [ ] **Category** — e.g. *Productivity* or *Developer Tools* (pick the best fit; consistency matters more than perfection).
+- [ ] **Category** — **Social Networking** (matches current listing draft).
 - [ ] **Language** — English (add others later if needed).
 - [ ] **Graphic assets** — screenshots of side panel + Options; use manifest icons where the form allows.
 - [ ] **Official URL / homepage** (if offered) — `https://www.airesearchdog.net/extension/guides` or moderation docs home.
@@ -209,7 +209,7 @@ Manifest already ships **name**, **short description** (≤132 chars), and **ico
 
 Google’s [publish](https://developer.chrome.com/docs/webstore/publish) doc calls this the **Privacy** tab; the form is documented as [Privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy).
 
-- [ ] **Single purpose** — paste the [detailed statement](#single-purpose-dashboard) into the Privacy practices field (trim if the form enforces a character cap).
+- [ ] **Single purpose** — paste the [≤1,000-character statement](#single-purpose-dashboard) into **Privacy → Single purpose** (the long essay in older notes **truncates** at 1,000).
 
 - [ ] **Permission justifications** — for each permission Chrome lists, paste from the [table below](#permissions-justification) (edit wording to fit each field’s size).
 - [ ] **Remote code** — select **No, I am not using remote code** for the store build (logic is bundled; API calls are network requests, not executed remote script — [MV3 policy](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements)).
@@ -221,9 +221,11 @@ Google’s [publish](https://developer.chrome.com/docs/webstore/publish) doc cal
 
 #### Distribution
 
-- [ ] **Visibility** — for first validation, prefer **Unlisted** or **Private / limited testers** so only people with the link can install while you run [SMOKE_TEST.md](./SMOKE_TEST.md) on a **real store install**.
-- [ ] **Regions** — default worldwide, or restrict if you have a reason.
-- [ ] **Pricing** — free (not a paid item).
+Console order: **Payments** → **Visibility** → **Regions** — see [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) **Distribution** section.
+
+- [ ] **Payments** — **Free of charge** (no in-app purchases; BYOK is user’s own Google key, not store IAP).
+- [ ] **Visibility** — first review: **Unlisted** (link-only install; run [SMOKE_TEST.md](./SMOKE_TEST.md) on a store install). **Public** after [Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard) and smoke pass. Optional: **Private** + trusted testers or [research-dog-publishers](https://groups.google.com/g/research-dog-publishers).
+- [ ] **Regions** — **All regions** unless you intentionally restrict (English UI; US-hosted API).
 
 #### Test instructions (optional but helpful for review)
 
@@ -268,19 +270,15 @@ RAG-backed community post moderation for moderators (side panel: paste content, 
 
 ### Single purpose (dashboard) {#single-purpose-dashboard}
 
-Paste into **Privacy practices → Single purpose** (detailed primary functionality):
+Paste into **Privacy → Single purpose description** (**max 1,000 characters**). Source: [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) → **Copy** on that field.
 
 ```text
-RAG Moderation Assistant has one purpose: to help volunteer and staff community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis grounded in retrieved community-guideline excerpts.
+RAG Moderation Assistant has one purpose: help community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis with retrieved community-guideline excerpts.
 
-Primary functionality (all in the side panel):
-• The moderator supplies the text under review by pasting, clicking Paste, right-clicking a page selection, or using pick mode to capture only the text they click or drag-select—never automatic whole-page scraping.
-• They optionally add post context, set feed location and analysis options in Options, then click Moderate.
-• The extension sends only that user-chosen content (and related moderation settings) to the Community Moderation Tool API on https://www.airesearchdog.net, or to Google Gemini when the moderator enables bring-your-own-key (BYOK). The API returns a suggested outcome (keep, remove, or maybe), explanation, and citations from retrieved policy material.
-• Optional Nextdoor-oriented helpers (e.g. queue awareness, navigation to a moderation feed) exist only to reach the same moderation workflow faster; they do not change the single purpose.
-
-The extension does not serve ads, sell data, provide unrelated browsing tools, or perform background surveillance. It does not run remote code; logic is bundled in the package. Every network transfer of content is initiated by the moderator’s explicit action to moderate specific text they chose to review.
+In the side panel, the moderator supplies text by paste, selection, or pick mode (click or drag-select only—not whole-page scraping), then clicks Moderate. Content and settings go only to https://www.airesearchdog.net (shared pool) or Google Gemini when BYOK is enabled; the API returns keep/remove/maybe with explanations and policy citations. Optional Nextdoor helpers only speed the same workflow. No ads, no data sales, no background surveillance, no remote code. Every transfer is user-initiated moderation of text they chose to review.
 ```
+
+Permission justifications follow the **same order as the Privacy form**: `storage` → `sidePanel` → `activeTab` → `tabs` → `clipboardRead` → `scripting` → `contextMenus` → **Host permission** (combined). See [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt).
 
 ## Build and local QA
 
@@ -308,18 +306,18 @@ The extension does not serve ads, sell data, provide unrelated browsing tools, o
 
 ## Permissions justification
 
-Dashboard: **Privacy practices** tab — paste each block into the matching justification field, then **Save draft**. **Easiest lookup:** open [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) in a browser (one **Copy** button per field), or plain-text [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) with Ctrl+F. Markdown copies below: [Privacy practices justifications (paste)](#privacy-practices-justifications-paste).
+Dashboard: **Store listing** first (description → graphics → URLs), then **Privacy practices**. **Easiest lookup:** open [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) in a browser — sections follow the console top-to-bottom (one **Copy** per field), or plain-text [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) with Ctrl+F. Markdown copies below: [Privacy practices justifications (paste)](#privacy-practices-justifications-paste).
 
-| Permission | Why |
-|------------|-----|
-| `storage` | Persist feed location, environment profile |
-| `sidePanel` | Main UI |
-| `activeTab` | Read **current text selection** on the tab where the moderator opened the extension |
-| `scripting` | Inject a one-shot snippet when moderator clicks **Click on Text to Moderate** to read clicked block or drag-selection |
-| `contextMenus` | Right-click selected text → send to side panel |
-| `tabs` | Resolve active tab; open side panel from context menu |
-| `clipboardRead` | Paste button reads clipboard into content field (user click) |
-| Optional host origins | Moderation API (local + production); **`https://*/*`** / **`http://*/*`** granted on demand when moderator uses **Click on Text to Moderate** |
+| Permission (form order) | Why |
+|-------------------------|-----|
+| `storage` | Local moderator settings; not sold or used for ads |
+| `sidePanel` | Only moderation UI |
+| `activeTab` | Pick mode on the active tab after user starts capture |
+| `tabs` | Resolve active tab; open side panel from context menu / navigation helpers |
+| `clipboardRead` | Paste button after user click |
+| `scripting` | One-shot pick mode / optional Nextdoor queue UI |
+| `contextMenus` | Send selection to side panel |
+| Host permission (combined) | Nextdoor helpers + Production API + on-demand pick-mode origins |
 
 ### Privacy practices justifications (paste) {#privacy-practices-justifications-paste}
 

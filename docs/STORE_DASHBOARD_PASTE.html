@@ -132,121 +132,38 @@
       #toast.show {
         opacity: 1;
       }
+      .tab-heading {
+        font-size: 1.12rem;
+        margin: 28px 0 14px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--primary);
+        color: var(--fg);
+      }
+      .tab-heading:first-of-type {
+        margin-top: 8px;
+      }
+      section.note h2 {
+        color: var(--muted);
+        font-weight: 600;
+      }
     </style>
   </head>
   <body>
     <h1>Chrome Web Store dashboard — copy fields</h1>
     <p class="lead">
-      Open this file in a browser (double-click or drag into Chrome). Source: <code>STORE_DASHBOARD_PASTE.txt</code>.
+      Fields follow the console order: <strong>Store listing</strong>, <strong>Privacy</strong>, <strong>Distribution</strong> (top to bottom on each tab).
+      Open in a browser. Source: <code>STORE_DASHBOARD_PASTE.txt</code>.
     </p>
 
+    <div id="fields"></div>
+
+    <h2 class="tab-heading">Quick reference (account / package)</h2>
     <div class="refs" id="refs"></div>
 
-    <div id="fields"></div>
     <div id="toast" aria-live="polite">Copied</div>
 
     <script>
-      const REFS = [
-        { label: 'Publisher ID', value: 'bb82e6dd-78ee-44d3-8bcf-c04973e46d5c' },
-        { label: 'Publisher email', value: 'info@airesearchdog.net' },
-        { label: 'Extension ID', value: 'bbonemfjjakfkiogdhnplmbdbggbkjmc' },
-        { label: 'Privacy policy URL', value: 'https://www.airesearchdog.net/extension/privacy' },
-        { label: 'Support page', value: 'https://www.airesearchdog.net/extension/contact' },
-        { label: 'Support email', value: 'help@airesearchdog.net' },
-        { label: 'Google Group', value: 'https://groups.google.com/g/research-dog-publishers' },
-        { label: 'Remote code', value: 'No — not using remote code' },
-      ];
-
-      const FIELDS = [
-        {
-          id: 'single-purpose',
-          title: 'Single purpose',
-          where: 'Privacy practices',
-          text: `RAG Moderation Assistant has one purpose: to help volunteer and staff community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis grounded in retrieved community-guideline excerpts.
-
-Primary functionality (all in the side panel):
-- The moderator supplies the text under review by pasting, clicking Paste, right-clicking a page selection, or using pick mode to capture only the text they click or drag-select—never automatic whole-page scraping.
-- They optionally add post context, set feed location and analysis options in Options, then click Moderate.
-- The extension sends only that user-chosen content (and related moderation settings) to the Community Moderation Tool API on https://www.airesearchdog.net, or to Google Gemini when the moderator enables bring-your-own-key (BYOK). The API returns a suggested outcome (keep, remove, or maybe), explanation, and citations from retrieved policy material.
-- Optional Nextdoor-oriented helpers (e.g. queue awareness, navigation to a moderation feed) exist only to reach the same moderation workflow faster; they do not change the single purpose.
-
-The extension does not serve ads, sell data, provide unrelated browsing tools, or perform background surveillance. It does not run remote code; logic is bundled in the package. Every network transfer of content is initiated by the moderator's explicit action to moderate specific text they chose to review.`,
-        },
-        {
-          id: 'storage',
-          title: 'storage',
-          where: 'Privacy practices — permission justification',
-          text: `Saves moderator settings locally in chrome.storage (feed location, analysis type, BYOK Gemini key if provided, shared-pool trial counter, optional auto-nav preferences). Session storage holds short-lived pick-mode state. Data stays on the device in the user's browser profile; it is not sold or used for ads.`,
-        },
-        {
-          id: 'sidePanel',
-          title: 'sidePanel',
-          where: 'Privacy practices — permission justification',
-          text: `The side panel is the extension's only UI surface for moderation: enter or capture post text, add context, run Moderate, view keep/remove/maybe results and policy citations, and open help links. Without sidePanel the extension cannot perform its single purpose.`,
-        },
-        {
-          id: 'activeTab',
-          title: 'activeTab',
-          where: 'Privacy practices — permission justification',
-          text: `Required for pick mode: when the moderator clicks "Click here to select text you want to moderate" on the open tab, the extension may read only the text they click or drag-select on that tab to fill the moderation draft. Used with a user gesture on the active tab only—not for background tab monitoring or full-page scraping.`,
-        },
-        {
-          id: 'clipboardRead',
-          title: 'clipboardRead',
-          where: 'Privacy practices — permission justification',
-          text: `The side panel and Options include a Paste button. clipboardRead is used only after the moderator clicks Paste, to read clipboard text into "Content to moderate" or the optional Gemini API key field. The clipboard is not read on install, on a timer, or without that click.`,
-        },
-        {
-          id: 'contextMenus',
-          title: 'contextMenus',
-          where: 'Privacy practices — permission justification',
-          text: `Registers one context-menu item, "Send selection to RAG Moderation," when the user has highlighted text on a page. If they choose it, only that selection is copied into the side panel draft for review. No other menu entries or page modifications.`,
-        },
-        {
-          id: 'scripting',
-          title: 'scripting',
-          where: 'Privacy practices — permission justification',
-          text: `Injects bundled, one-shot scripts on the active tab when the moderator starts pick mode, or (on Nextdoor moderation pages) when optional queue helpers need to read queue UI the moderator enabled in Options. Scripts capture only user-directed text or queue indicators for the moderation workflow; they are not persistent trackers and do not load remote code.`,
-        },
-        {
-          id: 'tabs',
-          title: 'tabs',
-          where: 'Privacy practices — permission justification',
-          text: `Identifies the active tab and window when the moderator uses pick mode, the "Send selection to RAG Moderation" context menu, or optional navigation helpers to the moderation feed. Opens or focuses the side panel in the correct window. Does not read page content except together with activeTab/scripting and an explicit moderator action.`,
-        },
-        {
-          id: 'host-combined',
-          title: 'Host permission use',
-          where: 'Privacy practices — host permission (combined field)',
-          text: `https://nextdoor.com and https://*.nextdoor.com: Declared host access runs a bundled content script on Nextdoor only, for optional moderation-queue awareness and navigation helpers the moderator can disable in Options—all in service of reaching reported posts to moderate.
-
-Optional origins (requested only when needed): https://www.airesearchdog.net for the Production moderation API, reCAPTCHA bridge page, and hosted help/legal pages; http://*/* and https://*/* when pick mode or API/BYOK setup requires temporary access to the tab's origin or the user's chosen API host. The moderator can deny optional hosts; capture and Moderate may not work on that site until granted.
-
-No host access is used to build browsing profiles or to collect data unrelated to user-initiated moderation.`,
-        },
-        {
-          id: 'host-nextdoor',
-          title: 'https://nextdoor.com/*',
-          where: 'If listed separately',
-          text: `Nextdoor is where moderators review neighborhood content. Host permission allows a bundled, Nextdoor-only content script for optional queue detection and feed navigation the moderator enables in Options. It does not read posts except as part of user-directed capture (pick mode/selection) for moderation.`,
-        },
-        {
-          id: 'host-airesearchdog',
-          title: 'https://www.airesearchdog.net/*',
-          where: 'Optional host — if separate',
-          text: `Store builds use Production only. This origin is the moderation API (HTTPS), reCAPTCHA bridge iframe, and static help/privacy pages. Moderation text and settings are sent here only when the moderator clicks Moderate (shared pool). Granted on first API use or as shown in the permission prompt.`,
-        },
-        {
-          id: 'host-wildcard',
-          title: 'http://*/* and https://*/*',
-          where: 'Optional host — if separate',
-          text: `Pick mode may run on community sites beyond a fixed allowlist. These optional patterns are requested only when the moderator starts capture on a tab, so the extension can inject the bundled pick overlay on that page origin. Access is limited to user-initiated capture—not background crawling. The moderator may decline; pick mode on that site will not work until they allow.`,
-        },
-        {
-          id: 'listing-description',
-          title: 'Store listing — long Description',
-          where: 'Store listing (not in manifest)',
-          text: `RAG Moderation Assistant is a side panel for community moderators who review reported posts, especially on Nextdoor. You choose the text to review; the extension sends it to the Community Moderation Tool and shows an AI-assisted Keep, Remove, or Maybe suggestion with explanations and retrieved guideline excerpts.
+      const DESCRIPTION = `RAG Moderation Assistant is a side panel for community moderators who review reported posts, especially on Nextdoor. You choose the text to review; the extension sends it to the Community Moderation Tool and shows an AI-assisted Keep, Remove, or Maybe suggestion with explanations and retrieved guideline excerpts.
 
 How it works:
 1. Pin the toolbar icon and open the side panel.
@@ -260,8 +177,252 @@ Production store builds use https://www.airesearchdog.net. Optional BYOK: save y
 Privacy: https://www.airesearchdog.net/extension/privacy
 Help: https://www.airesearchdog.net/extension/how-to-moderate-user-posts
 Contact: https://www.airesearchdog.net/extension/contact
-Community: https://groups.google.com/g/research-dog-publishers`,
+Community: https://groups.google.com/g/research-dog-publishers`;
+
+      const SINGLE_PURPOSE = `RAG Moderation Assistant has one purpose: help community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis with retrieved community-guideline excerpts.
+
+In the side panel, the moderator supplies text by paste, selection, or pick mode (click or drag-select only—not whole-page scraping), then clicks Moderate. Content and settings go only to https://www.airesearchdog.net (shared pool) or Google Gemini when BYOK is enabled; the API returns keep/remove/maybe with explanations and policy citations. Optional Nextdoor helpers only speed the same workflow. No ads, no data sales, no background surveillance, no remote code. Every transfer is user-initiated moderation of text they chose to review.`;
+
+      const SECTIONS = [
+        {
+          tab: 'Store listing → Product details',
+          fields: [
+            {
+              id: 'title-package',
+              title: 'Title from package (read-only)',
+              where: 'Verify after upload',
+              note: true,
+              text: 'RAG Moderation Assistant — from manifest name; no paste.',
+            },
+            {
+              id: 'summary-package',
+              title: 'Summary from package (read-only)',
+              where: 'Verify after upload',
+              note: true,
+              text: 'Side panel moderation via Community Moderation Tool ND. — from manifest description (≤132 chars); no paste.',
+            },
+            {
+              id: 'listing-description',
+              title: 'Description',
+              where: 'Store listing → Description',
+              text: DESCRIPTION,
+            },
+            {
+              id: 'category',
+              title: 'Category',
+              where: 'Store listing → Category (dropdown)',
+              note: true,
+              text: 'Select: Social Networking',
+            },
+            {
+              id: 'language',
+              title: 'Language',
+              where: 'Store listing → Language (dropdown)',
+              note: true,
+              text: 'Select: English',
+            },
+            {
+              id: 'store-icon',
+              title: 'Store icon (128×128)',
+              where: 'Graphic assets → Store icon',
+              note: true,
+              text: 'Upload: icons/icon-128.png (from repo root).',
+            },
+            {
+              id: 'promo-video',
+              title: 'Global promo video',
+              where: 'Graphic assets → YouTube URL',
+              note: true,
+              text: 'Leave empty.',
+            },
+            {
+              id: 'screenshots',
+              title: 'Screenshots (up to 5)',
+              where: 'Graphic assets → Screenshots',
+              note: true,
+              text: `Upload from store-assets/screenshots/ (suggested order):
+01-side-panel-ready.png
+02-pick-mode.png
+03-content-ready.png
+04-moderation-pending.png
+05-moderation-results.png`,
+            },
+            {
+              id: 'small-promo',
+              title: 'Small promo tile (440×280)',
+              where: 'Graphic assets → Small promo tile',
+              note: true,
+              text: 'Upload: store-assets/promo/small-promo-tile-440x280.png',
+            },
+            {
+              id: 'marquee-promo',
+              title: 'Marquee promo tile (1400×560, optional)',
+              where: 'Graphic assets → Marquee promo tile',
+              note: true,
+              text: 'Upload: store-assets/promo/small-promo-tile-1400x560.png',
+            },
+            {
+              id: 'official-url',
+              title: 'Official URL',
+              where: 'Additional fields → Official URL',
+              text: 'https://www.airesearchdog.net',
+            },
+            {
+              id: 'homepage-url',
+              title: 'Homepage URL',
+              where: 'Additional fields → Homepage URL',
+              text: 'https://www.airesearchdog.net/extension/guides',
+            },
+            {
+              id: 'support-url',
+              title: 'Support URL',
+              where: 'Additional fields → Support URL',
+              text: 'https://www.airesearchdog.net/extension/contact',
+            },
+            {
+              id: 'mature-content',
+              title: 'Mature content',
+              where: 'Additional fields → Mature content',
+              note: true,
+              text: 'Do not mark as mature content.',
+            },
+          ],
         },
+        {
+          tab: 'Privacy → Privacy practices',
+          fields: [
+            {
+              id: 'privacy-policy-url',
+              title: 'Privacy policy URL',
+              where: 'Privacy practices',
+              text: 'https://www.airesearchdog.net/extension/privacy',
+            },
+            {
+              id: 'remote-code',
+              title: 'Remote code',
+              where: 'Privacy practices',
+              text: 'No — not using remote code',
+            },
+            {
+              id: 'single-purpose',
+              title: 'Single purpose description (max 1,000)',
+              where: 'Privacy → Single purpose',
+              text: SINGLE_PURPOSE,
+            },
+            {
+              id: 'storage',
+              title: 'storage justification',
+              where: 'Permission justification',
+              text: `Stores moderator settings locally (feed location, analysis options, optional BYOK Gemini key, shared-pool trial counter). Session storage holds brief pick-mode state. Not sold or used for ads.`,
+            },
+            {
+              id: 'sidePanel',
+              title: 'sidePanel justification',
+              where: 'Permission justification',
+              text: `Only UI for moderation: capture or paste post text, run Moderate, view keep/remove/maybe results and policy citations.`,
+            },
+            {
+              id: 'activeTab',
+              title: 'activeTab justification',
+              where: 'Permission justification',
+              text: `Pick mode reads only text the moderator clicks or drag-selects on the active tab after they start capture.`,
+            },
+            {
+              id: 'tabs',
+              title: 'tabs justification',
+              where: 'Permission justification',
+              text: `Finds the active tab/window for pick mode, Send selection to RAG Moderation, and optional feed navigation; opens the side panel.`,
+            },
+            {
+              id: 'clipboardRead',
+              title: 'clipboardRead justification',
+              where: 'Permission justification',
+              text: `Paste button only: reads clipboard into the content field or optional BYOK key field after the moderator clicks Paste.`,
+            },
+            {
+              id: 'scripting',
+              title: 'scripting justification',
+              where: 'Permission justification',
+              text: `One-shot bundled script on the active tab when pick mode starts, or on Nextdoor when optional queue helpers the moderator enabled need queue UI.`,
+            },
+            {
+              id: 'contextMenus',
+              title: 'contextMenus justification',
+              where: 'Permission justification',
+              text: `One item: "Send selection to RAG Moderation" copies highlighted text into the side panel draft when the moderator chooses it.`,
+            },
+            {
+              id: 'host-combined',
+              title: 'Host permission justification',
+              where: 'Host permission (combined field)',
+              text: `https://nextdoor.com and https://*.nextdoor.com: Declared host access runs a bundled content script on Nextdoor only, for optional moderation-queue awareness and navigation helpers the moderator can disable in Options—all in service of reaching reported posts to moderate.
+
+Optional origins (requested only when needed): https://www.airesearchdog.net for the Production moderation API, reCAPTCHA bridge page, and hosted help/legal pages; http://*/* and https://*/* when pick mode or API/BYOK setup requires temporary access to the tab's origin or the user's chosen API host. The moderator can deny optional hosts; capture and Moderate may not work on that site until granted.
+
+No host access is used to build browsing profiles or to collect data unrelated to user-initiated moderation.`,
+            },
+            {
+              id: 'host-nextdoor',
+              title: 'https://nextdoor.com/*',
+              where: 'If listed separately',
+              text: `Nextdoor is where moderators review neighborhood content. Host permission allows a bundled, Nextdoor-only content script for optional queue detection and feed navigation the moderator enables in Options. It does not read posts except as part of user-directed capture (pick mode/selection) for moderation.`,
+            },
+            {
+              id: 'host-airesearchdog',
+              title: 'https://www.airesearchdog.net/*',
+              where: 'Optional host — if separate',
+              text: `Store builds use Production only. This origin is the moderation API (HTTPS), reCAPTCHA bridge iframe, and static help/privacy pages. Moderation text and settings are sent here only when the moderator clicks Moderate (shared pool). Granted on first API use or as shown in the permission prompt.`,
+            },
+            {
+              id: 'host-wildcard',
+              title: 'http://*/* and https://*/*',
+              where: 'Optional host — if separate',
+              text: `Pick mode may run on community sites beyond a fixed allowlist. These optional patterns are requested only when the moderator starts capture on a tab, so the extension can inject the bundled pick overlay on that page origin. Access is limited to user-initiated capture—not background crawling. The moderator may decline; pick mode on that site will not work until they allow.`,
+            },
+          ],
+        },
+        {
+          tab: 'Distribution',
+          fields: [
+            {
+              id: 'payments',
+              title: 'Payments',
+              where: 'Distribution → Payments',
+              note: true,
+              text: 'Select: Free of charge (no in-app purchases). BYOK and shared pool are not Chrome billing.',
+            },
+            {
+              id: 'visibility-unlisted',
+              title: 'Visibility (recommended first)',
+              where: 'Distribution → Visibility',
+              note: true,
+              text: 'First submit: Unlisted — install via listing link; complete SMOKE_TEST and Phase E (store extension ID + reCAPTCHA) before going Public.',
+            },
+            {
+              id: 'visibility-public',
+              title: 'Visibility (after launch)',
+              where: 'Distribution → Visibility',
+              note: true,
+              text: 'After approval and smoke on store install: Public. Optional before that: Private + trusted testers or your Google Group (research-dog-publishers).',
+            },
+            {
+              id: 'regions-all',
+              title: 'Distribution regions',
+              where: 'Distribution → country list',
+              note: true,
+              text: 'Select: All regions (default). English UI; restrict countries only if you have a legal/support reason.',
+            },
+          ],
+        },
+      ];
+
+      const REFS = [
+        { label: 'Publisher ID', value: 'bb82e6dd-78ee-44d3-8bcf-c04973e46d5c' },
+        { label: 'Publisher email', value: 'info@airesearchdog.net' },
+        { label: 'Extension ID', value: 'bbonemfjjakfkiogdhnplmbdbggbkjmc' },
+        { label: 'Support email', value: 'help@airesearchdog.net' },
+        { label: 'Google Group', value: 'https://groups.google.com/g/research-dog-publishers' },
+        { label: 'Upload ZIP', value: 'dist/rag-moderation-assistant.zip' },
       ];
 
       function showToast(msg) {
@@ -302,24 +463,31 @@ Community: https://groups.google.com/g/research-dog-publishers`,
       }
 
       const fieldsEl = document.getElementById('fields');
-      for (const f of FIELDS) {
-        const sec = document.createElement('section');
-        sec.id = f.id;
-        const h2 = document.createElement('h2');
-        h2.textContent = f.title;
-        const where = document.createElement('p');
-        where.className = 'where';
-        where.textContent = `Dashboard: ${f.where}`;
-        const pre = document.createElement('div');
-        pre.className = 'preview';
-        pre.textContent = f.text;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'copy';
-        btn.textContent = 'Copy';
-        btn.addEventListener('click', () => copyText(f.text, btn));
-        sec.append(h2, where, pre, btn);
-        fieldsEl.appendChild(sec);
+      for (const block of SECTIONS) {
+        const tabH = document.createElement('h2');
+        tabH.className = 'tab-heading';
+        tabH.textContent = block.tab;
+        fieldsEl.appendChild(tabH);
+        for (const f of block.fields) {
+          const sec = document.createElement('section');
+          sec.id = f.id;
+          if (f.note) sec.classList.add('note');
+          const h2 = document.createElement('h2');
+          h2.textContent = f.title;
+          const where = document.createElement('p');
+          where.className = 'where';
+          where.textContent = `Dashboard: ${f.where}`;
+          const pre = document.createElement('div');
+          pre.className = 'preview';
+          pre.textContent = f.text;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy';
+          btn.textContent = 'Copy';
+          btn.addEventListener('click', () => copyText(f.text, btn));
+          sec.append(h2, where, pre, btn);
+          fieldsEl.appendChild(sec);
+        }
       }
     </script>
   </body>
