@@ -7,7 +7,7 @@
     <title>Sample moderation report — RAG Moderation Assistant</title>
     <style>
       :root {
-        --preview-footer-space: 7.75rem;
+        --preview-footer-space: 5.5rem;
       }
 
       html,
@@ -59,44 +59,8 @@
       .preview-footer p {
         margin: 0 auto;
         max-width: 28rem;
-      }
-
-      .preview-footer-lede {
         font-size: 13px;
-        color: #0f172a;
-        margin-bottom: 8px !important;
-      }
-
-      .preview-footer-cta {
-        margin-bottom: 6px !important;
-      }
-
-      .preview-footer-link {
-        display: inline-block;
-        padding: 8px 14px;
-        border-radius: 999px;
-        background: #2563eb;
-        color: #ffffff !important;
-        font-weight: 700;
-        font-size: 14px;
-        text-decoration: none;
-        box-shadow: 0 2px 6px rgba(37, 99, 235, 0.35);
-      }
-
-      .preview-footer-link:hover {
-        background: #1d4ed8;
-        color: #ffffff !important;
-      }
-
-      .preview-footer-link:focus-visible {
-        outline: 2px solid #1e40af;
-        outline-offset: 2px;
-      }
-
-      .preview-footer-detail {
-        font-size: 12px;
-        line-height: 1.45;
-        color: #1e293b;
+        color: #475569;
       }
 
       .close-btn {
@@ -135,7 +99,7 @@
         max-width: min(100%, 420px);
         max-height: calc(100dvh - var(--preview-footer-space) - 32px);
         text-decoration: none;
-        cursor: pointer;
+        cursor: zoom-in;
         -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
       }
 
@@ -157,57 +121,26 @@
     <div class="preview-main">
       <a
         class="shot-link"
-        id="full-report"
-        href="https://www.airesearchdog.net/api/get-reports?action=view&amp;id=f895a5ad-c29d-43b6-9b1b-cc51cb90a0b9&amp;layout=email&amp;_t=1795982094703"
+        id="shot-link"
+        href="/extension/images/invite-sample-report-screenshot.png"
         target="_blank"
         rel="noopener noreferrer"
-        title="Open full sample report"
+        title="Open screenshot (full size)"
       >
         <img
           class="shot"
           id="full-report-img"
           src="/extension/images/invite-sample-report-screenshot.png"
-          alt="Sample RAG Moderation Assistant report showing a Remove decision with reason and breakdown — tap to open full report"
+          alt="Sample RAG Moderation Assistant report showing a Remove decision with reason and breakdown"
           width="750"
           height="1090"
         />
       </a>
     </div>
     <footer class="preview-footer" aria-label="About this sample">
-      <p class="preview-footer-lede">The image above is a screenshot preview only.</p>
-      <p class="preview-footer-cta">
-        <a
-          id="full-report-text-link"
-          class="preview-footer-link"
-          href="https://www.airesearchdog.net/api/get-reports?action=view&amp;id=f895a5ad-c29d-43b6-9b1b-cc51cb90a0b9&amp;layout=email&amp;_t=1795982094703"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Open full saved moderation report</a
-        >
-      </p>
-      <p class="preview-footer-detail">
-        Complete extension result: decision, reasons, breakdown, and retrieved guidelines (same layout as the emailed
-        report).
-      </p>
+      <p>Tap the image to open the screenshot in a new browser tab (same as the invite email).</p>
     </footer>
     <script>
-      const FULL_REPORT_URL =
-        'https://www.airesearchdog.net/api/get-reports?action=view&id=f895a5ad-c29d-43b6-9b1b-cc51cb90a0b9&layout=email&_t=1795982094703';
-
-      function openFullReport(event) {
-        if (event) {
-          event.preventDefault();
-          event.stopPropagation();
-        }
-        try {
-          const opened = window.open(FULL_REPORT_URL, '_blank', 'noopener,noreferrer');
-          if (opened) return;
-        } catch {
-          /* fall through */
-        }
-        window.location.assign(FULL_REPORT_URL);
-      }
-
       function closePreview() {
         if (window.history.length > 1) {
           window.history.back();
@@ -216,8 +149,6 @@
         window.close();
       }
 
-      document.getElementById('full-report').addEventListener('click', openFullReport);
-      document.getElementById('full-report-img').addEventListener('click', openFullReport);
       document.getElementById('close').addEventListener('click', closePreview);
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closePreview();

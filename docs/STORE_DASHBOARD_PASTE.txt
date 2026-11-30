@@ -1,6 +1,7 @@
 Chrome Web Store dashboard — copy/paste fields
 ================================================
-Open this file in the editor and use Ctrl+F to find a field name (e.g. storage, Single purpose).
+Copy buttons: open STORE_DASHBOARD_PASTE.html in a browser (same folder as this file).
+Plain text: use Ctrl+F here (e.g. storage, Single purpose).
 
 Publisher ID: bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
 Publisher email: info@airesearchdog.net

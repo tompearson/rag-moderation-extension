@@ -110,7 +110,7 @@ When you use the **shared pool** (no saved Gemini key), the extension may load a
 ### 4. Contact and invite (only when you use them)
 
 - **Contact** (side panel or Options): when you send a message, the text and optional reply email go to airesearchdog’s API so we can email **help@** / respond; not stored in extension local storage beyond what you already saved (e.g. report email).
-- **Invite a friend** (Options): when you send an invite, your friend’s email and optional personal note go to airesearchdog’s API so we can email them a one-time invitation (install/how-to links and a sample report); we do **not** save those fields on your device.
+- **Invite a friend** (Options): when you send an invite, your friend’s email and optional personal note go to airesearchdog’s API so we can email them a one-time invitation (install/how-to links and a sample screenshot); we do **not** save those fields on your device.
 
 ### 5. Help links
 
