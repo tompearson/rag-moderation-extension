@@ -38,6 +38,7 @@ Install the build first: **[Install (developer / unpacked)](https://www.airesear
 2. Keep a simple pass/fail list (spreadsheet or printed tables below).
 3. Navigate to your main feed: **[nextdoor.com/news_feed/](https://nextdoor.com/news_feed/)**. If you do not have a Nextdoor account, you cannot complete testing that depends on a live neighborhood feed. The **RAG Moderation Assistant** is built for **Nextdoor web pages** and the **training documents** on this site—not generic sites for **Click on Text to Moderate** and context-menu capture.
 4. For **saved report** actions (Open / Email / Review), Production must persist reports—if buttons never appear, moderate once more and check for the hint about missing saved records.
+5. **Dev / QA only:** to fake trial progress without five real moderations, change **`sharedPoolModerationsUsed`** in **`chrome.storage.local`** (Console or **Extension storage → Local** on the Options page). See **[SHARED_POOL_CONSOLE_DEBUG.md](SHARED_POOL_CONSOLE_DEBUG.md)** in the repo.
 
 ---
 
@@ -181,7 +182,7 @@ _Screenshot (capture during QA): Contact modal with message ready to send._
 | Badge click (key saved) | Click **Your key · On** | Opens Options (Gemini); does **not** switch to shared pool |
 | Quota on your key | Moderate until quota error | Status mentions AI Studio and **Remove key** for shared pool |
 | Remove | **Remove key** → confirm dialog (shared pool left vs trial ended) → **Remove key** or **Keep using my key** | **Your key · Off** with **(N/5 left)** when applicable; status shows shared count; Options quota line |
-| Shared pool cap | With no key, moderate until **5** successes | Badge **limit reached**; **Moderate** disabled; status points to Options / [get-gemini-api-key](https://www.airesearchdog.net/extension/get-gemini-api-key) |
+| Shared pool cap | With no key, moderate until **5** successes — or set **`sharedPoolModerationsUsed`** to **5** in Extension **Local** storage ([SHARED_POOL_CONSOLE_DEBUG.md](SHARED_POOL_CONSOLE_DEBUG.md)) | Badge **limit reached**; **Moderate** disabled; status points to Options / [get-gemini-api-key](https://www.airesearchdog.net/extension/get-gemini-api-key) |
 | Factory reset at cap | **Reset to clean state** | Settings cleared; shared-pool count **unchanged**; still blocked until BYOK |
 | Re-save | Paste + **Save key** | **Your key · On** again; shared counter frozen (does not decrement while key saved) |
 

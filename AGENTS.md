@@ -45,7 +45,7 @@ Example: **Unpacked dev load:** `c:\Users\Tom\Cursor\MyApps\rag-moderation-exten
 
 Whenever you tell the user to **set trial over**, **reset the trial**, change **`sharedPoolModerationsUsed`**, or similar (in prose **or** in test/repro steps), **always include the exact copy-paste Console lines** in the same message. Do not refer to the counter only in words (e.g. “set to 5”) without the code block.
 
-Run from extension DevTools: **Options** tab → **F12** → **Console** (see shared-pool debug docs when published).
+Run from extension DevTools: **Options** tab → **F12** → **Console**, or edit **Application → Extension storage → Local** — full steps in [docs/SHARED_POOL_CONSOLE_DEBUG.md](docs/SHARED_POOL_CONSOLE_DEBUG.md).
 
 **Read:**
 

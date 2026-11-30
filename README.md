@@ -50,6 +50,8 @@ Host access uses `optional_host_permissions` + runtime grant before the first mo
 
 Optional **bring your own Gemini key** (non-RAG provider only): [docs/BYOK_GEMINI.md](docs/BYOK_GEMINI.md).
 
+**Dev / QA:** adjust the shared-pool trial counter via **`sharedPoolModerationsUsed`** in **`chrome.storage.local`** (Console or DevTools **Extension storage → Local** on Options): [docs/SHARED_POOL_CONSOLE_DEBUG.md](docs/SHARED_POOL_CONSOLE_DEBUG.md).
+
 ## Project layout
 
 ```
