@@ -151,8 +151,8 @@
   <body>
     <h1>Chrome Web Store dashboard — copy fields</h1>
     <p class="lead">
-      Fields follow the console order: <strong>Store listing</strong>, <strong>Privacy</strong>, <strong>Distribution</strong> (top to bottom on each tab).
-      Open in a browser. Source: <code>STORE_DASHBOARD_PASTE.txt</code>.
+      Use this on every ZIP upload, together with <code>STORE_DASHBOARD_PASTE.txt</code> (the file to keep).
+      Privacy justifications, single purpose, and the listing description match that file. Single purpose is 931 characters (dashboard max 1,000).
     </p>
 
     <div id="fields"></div>
@@ -179,9 +179,11 @@ Help: https://www.airesearchdog.net/extension/how-to-moderate-user-posts
 Contact: https://www.airesearchdog.net/extension/contact
 Community: https://groups.google.com/g/research-dog-publishers`;
 
-      const SINGLE_PURPOSE = `RAG Moderation Assistant has one purpose: help community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis with retrieved community-guideline excerpts.
+      const SINGLE_PURPOSE = `RAG Moderation Assistant has one purpose: help volunteer and staff community moderators decide whether reported posts should stay or be removed, using AI-assisted analysis grounded in retrieved community-guideline excerpts.
 
-In the side panel, the moderator supplies text by paste, selection, or pick mode (click or drag-select only—not whole-page scraping), then clicks Moderate. Content and settings go only to https://www.airesearchdog.net (shared pool) or Google Gemini when BYOK is enabled; the API returns keep/remove/maybe with explanations and policy citations. Optional Nextdoor helpers only speed the same workflow. No ads, no data sales, no background surveillance, no remote code. Every transfer is user-initiated moderation of text they chose to review.`;
+In the side panel, the moderator supplies text by pasting, clicking Paste, right-clicking a selection, or pick mode (click or drag-select only—never whole-page scraping). They may add context and feed location, then click Moderate. Only that chosen text and settings go to the Community Moderation Tool API at https://www.airesearchdog.net, or to Google Gemini with bring-your-own-key (BYOK). The API returns keep, remove, or maybe, plus an explanation and policy citations.
+
+Optional Nextdoor helpers only speed that same workflow. No ads, no data sales, no unrelated browsing tools, no background surveillance, and no remote code. Every transfer starts when the moderator chooses specific text to review.`;
 
       const SECTIONS = [
         {
@@ -305,7 +307,7 @@ In the side panel, the moderator supplies text by paste, selection, or pick mode
             },
             {
               id: 'single-purpose',
-              title: 'Single purpose description (max 1,000)',
+              title: 'Single purpose description (931 / 1,000)',
               where: 'Privacy → Single purpose',
               text: SINGLE_PURPOSE,
             },
@@ -313,43 +315,43 @@ In the side panel, the moderator supplies text by paste, selection, or pick mode
               id: 'storage',
               title: 'storage justification',
               where: 'Permission justification',
-              text: `Stores moderator settings locally (feed location, analysis options, optional BYOK Gemini key, shared-pool trial counter). Session storage holds brief pick-mode state. Not sold or used for ads.`,
+              text: `Saves moderator settings locally in chrome.storage (feed location, analysis type, BYOK Gemini key if provided, shared-pool trial counter, optional auto-nav preferences). Session storage holds short-lived pick-mode state. Data stays on the device in the user's browser profile; it is not sold or used for ads.`,
             },
             {
               id: 'sidePanel',
               title: 'sidePanel justification',
               where: 'Permission justification',
-              text: `Only UI for moderation: capture or paste post text, run Moderate, view keep/remove/maybe results and policy citations.`,
+              text: `The side panel is the extension's only UI surface for moderation: enter or capture post text, add context, run Moderate, view keep/remove/maybe results and policy citations, and open help links. Without sidePanel the extension cannot perform its single purpose.`,
             },
             {
               id: 'activeTab',
               title: 'activeTab justification',
               where: 'Permission justification',
-              text: `Pick mode reads only text the moderator clicks or drag-selects on the active tab after they start capture.`,
-            },
-            {
-              id: 'tabs',
-              title: 'tabs justification',
-              where: 'Permission justification',
-              text: `Finds the active tab/window for pick mode, Send selection to RAG Moderation, and optional feed navigation; opens the side panel.`,
+              text: `Required for pick mode: when the moderator clicks "Click here to select text you want to moderate" on the open tab, the extension may read only the text they click or drag-select on that tab to fill the moderation draft. Used with a user gesture on the active tab only—not for background tab monitoring or full-page scraping.`,
             },
             {
               id: 'clipboardRead',
               title: 'clipboardRead justification',
               where: 'Permission justification',
-              text: `Paste button only: reads clipboard into the content field or optional BYOK key field after the moderator clicks Paste.`,
-            },
-            {
-              id: 'scripting',
-              title: 'scripting justification',
-              where: 'Permission justification',
-              text: `One-shot bundled script on the active tab when pick mode starts, or on Nextdoor when optional queue helpers the moderator enabled need queue UI.`,
+              text: `The side panel and Options include a Paste button. clipboardRead is used only after the moderator clicks Paste, to read clipboard text into "Content to moderate" or the optional Gemini API key field. The clipboard is not read on install, on a timer, or without that click.`,
             },
             {
               id: 'contextMenus',
               title: 'contextMenus justification',
               where: 'Permission justification',
-              text: `One item: "Send selection to RAG Moderation" copies highlighted text into the side panel draft when the moderator chooses it.`,
+              text: `Registers one context-menu item, "Send selection to RAG Moderation," when the user has highlighted text on a page. If they choose it, only that selection is copied into the side panel draft for review. No other menu entries or page modifications.`,
+            },
+            {
+              id: 'scripting',
+              title: 'scripting justification',
+              where: 'Permission justification',
+              text: `Injects bundled, one-shot scripts on the active tab when the moderator starts pick mode, or (on Nextdoor moderation pages) when optional queue helpers need to read queue UI the moderator enabled in Options. Scripts capture only user-directed text or queue indicators for the moderation workflow; they are not persistent trackers and do not load remote code.`,
+            },
+            {
+              id: 'tabs',
+              title: 'tabs justification',
+              where: 'Permission justification',
+              text: `Identifies the active tab and window when the moderator uses pick mode, the "Send selection to RAG Moderation" context menu, or optional navigation helpers to the moderation feed. Opens or focuses the side panel in the correct window. Does not read page content except together with activeTab/scripting and an explicit moderator action.`,
             },
             {
               id: 'host-combined',

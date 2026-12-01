@@ -332,6 +332,11 @@ const pasteContentBtn = document.getElementById('paste-content-btn');
 const pickContentBtn = document.getElementById('pick-content-btn');
 const postContextDetails = document.getElementById('post-context-details');
 const postContextInput = /** @type {HTMLTextAreaElement} */ (document.getElementById('post-context'));
+/** Set true to show the “Post context (beta)” field in the side panel again. */
+const SHOW_POST_CONTEXT_BETA = false;
+if (postContextDetails) {
+  postContextDetails.classList.toggle('hidden', !SHOW_POST_CONTEXT_BETA);
+}
 const analysisSelect = /** @type {HTMLSelectElement} */ (document.getElementById('analysis-type'));
 const badWordsCheckbox = /** @type {HTMLInputElement} */ (document.getElementById('bad-words-enabled'));
 const moderateBtn = document.getElementById('moderate-btn');
@@ -2403,8 +2408,8 @@ async function sendReviewDecisionFromModal() {
     closeReviewDecisionModal();
     setStatus(
       reporterForApi
-        ? `Feedback saved. Your comment will be emailed to ${reporterForApi} shortly (delivery is async).`
-        : 'Feedback saved on the report. Add a report email in Options to receive your comment by email.',
+        ? `Feedback saved. Your comment is emailed to ${reporterForApi} when you click Email report.`
+        : 'Feedback saved on the report. Add a report email in Options, then click Email report to email your comment.',
     );
   } catch (err) {
     setReviewDecisionError(err instanceof Error ? err.message : String(err));

@@ -86,10 +86,9 @@
           </button>
         </div>
         <p id="auto-behaviors-trial-modal-desc" class="muted">
-          While you use the free shared trial (no Gemini key), <strong>Auto Nav</strong> can open the
-          Nextdoor news feed when you open this panel and close the panel if that tab leaves Nextdoor.
-          <strong>Auto Moderate</strong> can offer to open the moderation feed when reported posts are
-          waiting. You can turn both off in Options anytime. Turn them off now?
+          <strong>Auto Nav</strong> may open the Nextdoor news feed when you open this
+          panel. <strong>Auto Moderate</strong> only offers to open the moderation feed when reports are
+          waiting. It does not moderate for you. Turn both off now? You can change this in Options.
         </p>
         <div class="modal-actions">
           <button type="button" id="auto-behaviors-trial-keep" class="primary">Keep enabled</button>
@@ -345,7 +344,8 @@
         placeholder="Select text from the page, or Paste post text here…"
       ></textarea>
 
-      <details id="post-context-details">
+      <!-- Shown again when SHOW_POST_CONTEXT_BETA is true in sidepanel.js -->
+      <details id="post-context-details" class="hidden">
         <summary>Post context (beta)</summary>
         <textarea id="post-context" rows="4" placeholder="Original post or thread context for reply moderation…"></textarea>
       </details>

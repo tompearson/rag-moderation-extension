@@ -87,6 +87,7 @@ await chrome.storage.local.set({ sharedPoolModerationsUsed: 4 })
 - **Overview:** [docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md](docs/EXTENSION_BUILD_AND_RELEASE_OVERVIEW.md)
 - **Release steps:** [docs/RELEASE.md](docs/RELEASE.md)
 - **Chrome Web Store checklist:** [docs/STORE_CHECKLIST.md](docs/STORE_CHECKLIST.md)
+- **Store review paste (every ZIP upload):** [docs/STORE_DASHBOARD_PASTE.txt](docs/STORE_DASHBOARD_PASTE.txt) — privacy justifications, single purpose, and the long listing description. Keep this file. Update it when those answers change, before the next dashboard upload.
 - **Sideload download page:** [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) — SHA256 must match `docs/data/latest-release.json` after `package:store` + deploy.
 - **Store publisher:** [info@airesearchdog.net](mailto:info@airesearchdog.net) · **Support dashboard (Google Group):** [research-dog-publishers](https://groups.google.com/g/research-dog-publishers) — see [STORE_CHECKLIST.md](docs/STORE_CHECKLIST.md#chrome-web-store-publisher--item), [CONTACT_EXTENSION.md](docs/CONTACT_EXTENSION.md).
 

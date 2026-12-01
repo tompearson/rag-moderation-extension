@@ -1,191 +1,83 @@
 Chrome Web Store dashboard — copy/paste fields
 ================================================
-Copy buttons: open STORE_DASHBOARD_PASTE.html in a browser (same folder as this file).
-Plain text: use Ctrl+F here (e.g. storage, Description).
+Keep this file. Use it every time you upload dist/rag-moderation-assistant.zip
+and fill the item for review (new item, or Package → Upload new package).
 
-Follow sections in the same order as the developer console left sidebar and each tab top-to-bottom.
+Paste each FIELD below into the matching dashboard box. Ctrl+F: storage,
+Single purpose, Description. Copy buttons for the same text: open
+STORE_DASHBOARD_PASTE.html in a browser (same folder).
 
+The IDs and URLs at the top are reference only. When permission wording or
+the listing description changes, update this file before the next upload so
+review text matches the ZIP.
 
-======================================================================
-TAB: Store listing → Product details
-======================================================================
+Upload package: dist/rag-moderation-assistant.zip
+(From rag-moderation-extension: npm run package:store)
 
-----------------------------------------------------------------------
-NOTE: Title from package (read-only)
-----------------------------------------------------------------------
-RAG Moderation Assistant
-(Comes from manifest name — no paste. Re-upload ZIP if wrong.)
+Publisher ID: bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
+Publisher email: info@airesearchdog.net
+Extension ID (listing): bbonemfjjakfkiogdhnplmbdbggbkjmc
+Privacy policy URL: https://www.airesearchdog.net/extension/privacy
+Support contact page: https://www.airesearchdog.net/extension/contact
+Support email: help@airesearchdog.net
+Google Group: https://groups.google.com/g/research-dog-publishers
 
-----------------------------------------------------------------------
-NOTE: Summary from package (read-only)
-----------------------------------------------------------------------
-Side panel moderation via Community Moderation Tool ND.
-(Comes from manifest description ≤132 chars — no paste.)
-
-----------------------------------------------------------------------
-FIELD: Description
-Dashboard: Store listing → Description
-----------------------------------------------------------------------
-
-RAG Moderation Assistant is a side panel for community moderators who review reported posts, especially on Nextdoor. You choose the text to review; the extension sends it to the Community Moderation Tool and shows an AI-assisted Keep, Remove, or Maybe suggestion with explanations and retrieved guideline excerpts.
-
-How it works:
-1. Pin the toolbar icon and open the side panel.
-2. Add content via pick mode, Paste, or right-click Send selection to RAG Moderation.
-3. Optionally add post context and set feed location in Options.
-4. Click Moderate for a decision, reason, breakdown, and policy citations.
-5. You remain in control of the final moderation decision on your platform.
-
-Production store builds use https://www.airesearchdog.net. Optional BYOK: save your Gemini API key locally if you prefer not to use the shared trial pool.
-
-Privacy: https://www.airesearchdog.net/extension/privacy
-Help: https://www.airesearchdog.net/extension/how-to-moderate-user-posts
-Contact: https://www.airesearchdog.net/extension/contact
-Community: https://groups.google.com/g/research-dog-publishers
+Remote code (Privacy practices): No — not using remote code
 
 ----------------------------------------------------------------------
-NOTE: Category
-Dashboard: Store listing → Category (dropdown)
-----------------------------------------------------------------------
-Social Networking
-
-----------------------------------------------------------------------
-NOTE: Language
-Dashboard: Store listing → Language (dropdown)
-----------------------------------------------------------------------
-English
-
-----------------------------------------------------------------------
-NOTE: Store icon (128×128)
-Dashboard: Store listing → Graphic assets → Store icon
-----------------------------------------------------------------------
-Upload from repo: icons/icon-128.png
-(JPEG or 24-bit PNG, no alpha — use manifest icon.)
-
-----------------------------------------------------------------------
-NOTE: Global promo video
-Dashboard: Store listing → Graphic assets → YouTube URL
-----------------------------------------------------------------------
-(Leave empty — no video.)
-
-----------------------------------------------------------------------
-NOTE: Screenshots (up to 5)
-Dashboard: Store listing → Graphic assets → Screenshots
-Upload: store-assets/screenshots/ (1280×800 or 640×400; PNG/JPEG)
-----------------------------------------------------------------------
-Suggested order (3–5 files):
-  01-side-panel-ready.png
-  02-pick-mode.png
-  03-content-ready.png
-  04-moderation-pending.png
-  05-moderation-results.png
-Optional: 00-full-screen-no-panel-ready.png
-
-----------------------------------------------------------------------
-NOTE: Small promo tile (440×280)
-Dashboard: Store listing → Graphic assets → Small promo tile
-----------------------------------------------------------------------
-Upload: store-assets/promo/small-promo-tile-440x280.png
-
-----------------------------------------------------------------------
-NOTE: Marquee promo tile (optional, 1400×560)
-Dashboard: Store listing → Graphic assets → Marquee promo tile
-----------------------------------------------------------------------
-Upload: store-assets/promo/small-promo-tile-1400x560.png
-
-----------------------------------------------------------------------
-FIELD: Official URL
-Dashboard: Store listing → Additional fields → Official URL
-----------------------------------------------------------------------
-https://www.airesearchdog.net
-
-----------------------------------------------------------------------
-FIELD: Homepage URL
-Dashboard: Store listing → Additional fields → Homepage URL
-----------------------------------------------------------------------
-https://www.airesearchdog.net/extension/guides
-
-----------------------------------------------------------------------
-FIELD: Support URL
-Dashboard: Store listing → Additional fields → Support URL
-----------------------------------------------------------------------
-https://www.airesearchdog.net/extension/contact
-
-----------------------------------------------------------------------
-NOTE: Mature content
-Dashboard: Store listing → Additional fields → Mature content
-----------------------------------------------------------------------
-Do not mark as mature content (moderation tool; no adult content in the extension UI).
-
-
-======================================================================
-TAB: Privacy → Privacy practices
-======================================================================
-
-----------------------------------------------------------------------
-FIELD: Privacy policy URL
-Dashboard: Privacy practices → Privacy policy
-----------------------------------------------------------------------
-https://www.airesearchdog.net/extension/privacy
-
-----------------------------------------------------------------------
-FIELD: Remote code
-Dashboard: Privacy practices (remote code question)
-----------------------------------------------------------------------
-No — not using remote code
-
-----------------------------------------------------------------------
-FIELD: Single purpose description (max 1,000 characters)
-Dashboard: Privacy → Single purpose
-----------------------------------------------------------------------
-Do NOT paste the long checklist essay—it will truncate at “Optional Nextdoor…”.
-
-RAG Moderation Assistant has one purpose: help community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis with retrieved community-guideline excerpts.
-
-In the side panel, the moderator supplies text by paste, selection, or pick mode (click or drag-select only—not whole-page scraping), then clicks Moderate. Content and settings go only to https://www.airesearchdog.net (shared pool) or Google Gemini when BYOK is enabled; the API returns keep/remove/maybe with explanations and policy citations. Optional Nextdoor helpers only speed the same workflow. No ads, no data sales, no background surveillance, no remote code. Every transfer is user-initiated moderation of text they chose to review.
-
-----------------------------------------------------------------------
-FIELD: storage justification
-Dashboard: Privacy → Permission justification (order matches form)
+FIELD: Single purpose
+Dashboard: Privacy practices — Single purpose description
+Limit: 1,000 characters. This draft is 931 — paste as written.
 ----------------------------------------------------------------------
 
-Stores moderator settings locally (feed location, analysis options, optional BYOK Gemini key, shared-pool trial counter). Session storage holds brief pick-mode state. Not sold or used for ads.
+RAG Moderation Assistant has one purpose: help volunteer and staff community moderators decide whether reported posts should stay or be removed, using AI-assisted analysis grounded in retrieved community-guideline excerpts.
+
+In the side panel, the moderator supplies text by pasting, clicking Paste, right-clicking a selection, or pick mode (click or drag-select only—never whole-page scraping). They may add context and feed location, then click Moderate. Only that chosen text and settings go to the Community Moderation Tool API at https://www.airesearchdog.net, or to Google Gemini with bring-your-own-key (BYOK). The API returns keep, remove, or maybe, plus an explanation and policy citations.
+
+Optional Nextdoor helpers only speed that same workflow. No ads, no data sales, no unrelated browsing tools, no background surveillance, and no remote code. Every transfer starts when the moderator chooses specific text to review.
 
 ----------------------------------------------------------------------
-FIELD: sidePanel justification
+FIELD: storage
+Dashboard: Privacy practices — permission justification
 ----------------------------------------------------------------------
 
-Only UI for moderation: capture or paste post text, run Moderate, view keep/remove/maybe results and policy citations.
+Saves moderator settings locally in chrome.storage (feed location, analysis type, BYOK Gemini key if provided, shared-pool trial counter, optional auto-nav preferences). Session storage holds short-lived pick-mode state. Data stays on the device in the user's browser profile; it is not sold or used for ads.
 
 ----------------------------------------------------------------------
-FIELD: activeTab justification
+FIELD: sidePanel
 ----------------------------------------------------------------------
 
-Pick mode reads only text the moderator clicks or drag-selects on the active tab after they start capture.
+The side panel is the extension's only UI surface for moderation: enter or capture post text, add context, run Moderate, view keep/remove/maybe results and policy citations, and open help links. Without sidePanel the extension cannot perform its single purpose.
 
 ----------------------------------------------------------------------
-FIELD: tabs justification
+FIELD: activeTab
 ----------------------------------------------------------------------
 
-Finds the active tab/window for pick mode, Send selection to RAG Moderation, and optional feed navigation; opens the side panel.
+Required for pick mode: when the moderator clicks "Click here to select text you want to moderate" on the open tab, the extension may read only the text they click or drag-select on that tab to fill the moderation draft. Used with a user gesture on the active tab only—not for background tab monitoring or full-page scraping.
 
 ----------------------------------------------------------------------
-FIELD: clipboardRead justification
+FIELD: clipboardRead
 ----------------------------------------------------------------------
 
-Paste button only: reads clipboard into the content field or optional BYOK key field after the moderator clicks Paste.
+The side panel and Options include a Paste button. clipboardRead is used only after the moderator clicks Paste, to read clipboard text into "Content to moderate" or the optional Gemini API key field. The clipboard is not read on install, on a timer, or without that click.
 
 ----------------------------------------------------------------------
-FIELD: scripting justification
+FIELD: contextMenus
 ----------------------------------------------------------------------
 
-One-shot bundled script on the active tab when pick mode starts, or on Nextdoor when optional queue helpers the moderator enabled need queue UI.
+Registers one context-menu item, "Send selection to RAG Moderation," when the user has highlighted text on a page. If they choose it, only that selection is copied into the side panel draft for review. No other menu entries or page modifications.
 
 ----------------------------------------------------------------------
-FIELD: contextMenus justification
+FIELD: scripting
 ----------------------------------------------------------------------
 
-One item: "Send selection to RAG Moderation" copies highlighted text into the side panel draft when the moderator chooses it.
+Injects bundled, one-shot scripts on the active tab when the moderator starts pick mode, or (on Nextdoor moderation pages) when optional queue helpers need to read queue UI the moderator enabled in Options. Scripts capture only user-directed text or queue indicators for the moderation workflow; they are not persistent trackers and do not load remote code.
+
+----------------------------------------------------------------------
+FIELD: tabs
+----------------------------------------------------------------------
+
+Identifies the active tab and window when the moderator uses pick mode, the "Send selection to RAG Moderation" context menu, or optional navigation helpers to the moderation feed. Opens or focuses the side panel in the correct window. Does not read page content except together with activeTab/scripting and an explicit moderator action.
 
 ----------------------------------------------------------------------
 FIELD: Host permission use (one combined field)
@@ -215,46 +107,23 @@ FIELD: http://*/* and https://*/* (optional host, if separate)
 
 Pick mode may run on community sites beyond a fixed allowlist. These optional patterns are requested only when the moderator starts capture on a tab, so the extension can inject the bundled pick overlay on that page origin. Access is limited to user-initiated capture—not background crawling. The moderator may decline; pick mode on that site will not work until they allow.
 
-
-======================================================================
-TAB: Distribution
-======================================================================
-
 ----------------------------------------------------------------------
-NOTE: Payments
-Dashboard: Distribution → Payments
+FIELD: Store listing — long Description (not in manifest)
+Dashboard: Store listing — Description box
 ----------------------------------------------------------------------
-Select: Free of charge
-(No in-app purchases, subscriptions, or paid unlocks. Shared pool and BYOK are not store billing.)
 
-----------------------------------------------------------------------
-NOTE: Visibility
-Dashboard: Distribution → Visibility
-----------------------------------------------------------------------
-First upload / review: Unlisted (install via store link only; run SMOKE_TEST on a real store install).
-After approval and Phase E (reCAPTCHA + store extension ID): switch to Public when ready.
+RAG Moderation Assistant is a side panel for community moderators who review reported posts, especially on Nextdoor. You choose the text to review; the extension sends it to the Community Moderation Tool and shows an AI-assisted Keep, Remove, or Maybe suggestion with explanations and retrieved guideline excerpts.
 
-Optional: Private + trusted testers (Chrome account settings) or a Google Group you manage (e.g. research-dog-publishers) for closed beta—not required if you use Unlisted.
+How it works:
+1. Pin the toolbar icon and open the side panel.
+2. Add content via pick mode, Paste, or right-click Send selection to RAG Moderation.
+3. Optionally add post context and set feed location in Options.
+4. Click Moderate for a decision, reason, breakdown, and policy citations.
+5. You remain in control of the final moderation decision on your platform.
 
-Do not use Public until shared-pool Moderate works on the store build (see STORE_CHECKLIST.md Phase E).
+Production store builds use https://www.airesearchdog.net. Optional BYOK: save your Gemini API key locally if you prefer not to use the shared trial pool.
 
-----------------------------------------------------------------------
-NOTE: Distribution / regions
-Dashboard: Distribution → country list
-----------------------------------------------------------------------
-Select: All regions
-(Extension is English UI; moderation API is US-hosted. No geo-specific legal block beyond your privacy policy.)
-
-If you must narrow later (support load, policy): United States only is the usual minimum; prefer worldwide unless you have a reason.
-
-
-======================================================================
-Quick reference (account / package — not one paste field)
-======================================================================
-
-Publisher ID: bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
-Publisher email: info@airesearchdog.net
-Extension ID (listing): bbonemfjjakfkiogdhnplmbdbggbkjmc
-Support email: help@airesearchdog.net
-Google Group: https://groups.google.com/g/research-dog-publishers
-Upload package: dist/rag-moderation-assistant.zip (from npm run package:store)
+Privacy: https://www.airesearchdog.net/extension/privacy
+Help: https://www.airesearchdog.net/extension/how-to-moderate-user-posts
+Contact: https://www.airesearchdog.net/extension/contact
+Community: https://groups.google.com/g/research-dog-publishers

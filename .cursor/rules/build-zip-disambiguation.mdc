@@ -16,6 +16,7 @@ Use **AskQuestion** or one short clarifying question if unclear.
 | **Goal** | Upload to Chrome Developer Dashboard **Package** tab |
 | **Command** | **From `rag-moderation-extension`:** `npm test` → `npm run package:store` |
 | **Upload this file** | **`dist/rag-moderation-assistant.zip`** (repo root `dist/`, **not** `docs/data/`) |
+| **Review paste** | After upload, fill the dashboard from **`docs/STORE_DASHBOARD_PASTE.txt`** (keep that file; update it when privacy or listing copy changes) |
 | **Also produced** | `dist/store/` (unpacked store tree — **Load unpacked** QA only, **not** the Web Store upload) |
 | **Metadata only** | `docs/data/latest-release.json` (version + SHA256 — **not** the ZIP file) |
 | **Does *not* update** | Public [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) until Option B |
@@ -41,3 +42,4 @@ When reporting after a build, always state:
 2. **Absolute path** to `dist/rag-moderation-assistant.zip`  
 3. That **`docs/data/` has JSON only**, not the ZIP  
 4. **SHA256** from `docs/data/latest-release.json` when `package:store` ran
+5. For a **Web Store** target, remind them to paste review fields from **`docs/STORE_DASHBOARD_PASTE.txt`**

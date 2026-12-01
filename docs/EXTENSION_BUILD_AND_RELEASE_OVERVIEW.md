@@ -144,7 +144,7 @@ Local preview without deploy: [DEV_WEB_DOCS.md](./DEV_WEB_DOCS.md).
 
 ### D. Chrome Web Store / Edge (when listed)
 
-Same **`dist/rag-moderation-assistant.zip`** as sideload. Pre-submit: [STORE_CHECKLIST.md](./STORE_CHECKLIST.md), auth: [PROD_AUTH_SPIKE.md](./PROD_AUTH_SPIKE.md), Edge notes: [EDGE_PORT.md](./EDGE_PORT.md).
+Same **`dist/rag-moderation-assistant.zip`** as sideload. Pre-submit: [STORE_CHECKLIST.md](./STORE_CHECKLIST.md). After every upload, paste review fields from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt). Auth: [PROD_AUTH_SPIKE.md](./PROD_AUTH_SPIKE.md). Edge notes: [EDGE_PORT.md](./EDGE_PORT.md).
 
 ---
 

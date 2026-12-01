@@ -159,6 +159,8 @@ First-time submit walkthrough: [Publish in the Chrome Web Store](https://develop
 
 Use this **after** `npm test` and `npm run package:store`, with [local QA on `dist/store/`](./STORE_PACKAGING.md#local-qa-workflow) done. Upload **`dist/rag-moderation-assistant.zip`** only — `manifest.json` at the **root** of the ZIP (no `dist/store/` wrapper folder inside the archive).
 
+**Every upload, paste review text from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt).** That file is the copy for Privacy practices (single purpose, remote code, each permission justification, host permissions) and the long Store listing description. Open it again on each new package and each resubmit. Copy buttons for the same text: [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html). When those answers change, edit the txt before the next upload so review matches the ZIP. The single-purpose draft in that file is longer than the dashboard’s **1,000-character** limit — shorten it before paste.
+
 ### Phase A — Before you open the dashboard
 
 - [ ] Complete [Program policies pre-review](#program-policies-pre-review-read-first) (especially privacy, Limited Use, permissions, MV3).
@@ -166,6 +168,7 @@ Use this **after** `npm test` and `npm run package:store`, with [local QA on `di
 - [ ] Bump **`version`** in `packaging/manifest.store.json` before each new upload (Chrome requires a higher version than the last published package).
 - [ ] Confirm production guides are live: [privacy](https://www.airesearchdog.net/extension/privacy), [terms](https://www.airesearchdog.net/extension/terms), [contact](https://www.airesearchdog.net/extension/contact).
 - [ ] Have **screenshots** (1280×800 or 640×400) and a **128×128** store icon ready if the listing wizard asks beyond manifest icons.
+- [ ] Have [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) open for the fields you type after the ZIP uploads.
 
 ### Phase B — Developer account (one time)
 
@@ -209,9 +212,8 @@ Manifest already ships **name**, **short description** (≤132 chars), and **ico
 
 Google’s [publish](https://developer.chrome.com/docs/webstore/publish) doc calls this the **Privacy** tab; the form is documented as [Privacy practices](https://developer.chrome.com/docs/webstore/cws-dashboard-privacy).
 
-- [ ] **Single purpose** — paste the [≤1,000-character statement](#single-purpose-dashboard) into **Privacy → Single purpose** (the long essay in older notes **truncates** at 1,000).
-
-- [ ] **Permission justifications** — for each permission Chrome lists, paste from the [table below](#permissions-justification) (edit wording to fit each field’s size).
+- [ ] **Single purpose** — paste **Single purpose** from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) into **Privacy → Single purpose** (931 characters; dashboard max **1,000**).
+- [ ] **Permission justifications** — paste each permission block from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt), in that file’s order (same order as the Privacy form).
 - [ ] **Remote code** — select **No, I am not using remote code** for the store build (logic is bundled; API calls are network requests, not executed remote script — [MV3 policy](https://developer.chrome.com/docs/webstore/program-policies/mv3-requirements)).
 - [ ] **Data use** — disclose, at minimum:
   - Moderation **content the user provides** (pasted or captured text) sent to `https://www.airesearchdog.net` (shared pool) or Google Gemini when **BYOK** is enabled.
@@ -260,7 +262,7 @@ Details: [EXTENSION_IDS_SIDELOAD_VS_STORE.md](./EXTENSION_IDS_SIDELOAD_VS_STORE.
 - [ ] Complete [Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard) (store ID + reCAPTCHA) before public shared-pool Moderate.
 - [ ] Run production [SMOKE_TEST.md](./SMOKE_TEST.md) on the **store-installed** extension.
 - [ ] Update public install copy if the live store URL differs from placeholders in [INSTALL_RAG_MODERATION_EXTENSION_CHROME.md](./INSTALL_RAG_MODERATION_EXTENSION_CHROME.md) (sync guides + `deploy:prod` when the listing URL is final).
-- [ ] Future updates: bump `packaging/manifest.store.json` version → `npm run package:store` → dashboard → **Package** → **Upload new package** → fill changelog if asked → **Submit for review** ([Update your item](https://developer.chrome.com/docs/webstore/update)).
+- [ ] Future updates: bump `packaging/manifest.store.json` version → `npm run package:store` → dashboard → **Package** → **Upload new package** → paste review fields again from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) → fill changelog if asked → **Submit for review** ([Update your item](https://developer.chrome.com/docs/webstore/update)).
 
 ---
 
@@ -270,15 +272,9 @@ RAG-backed community post moderation for moderators (side panel: paste content, 
 
 ### Single purpose (dashboard) {#single-purpose-dashboard}
 
-Paste into **Privacy → Single purpose description** (**max 1,000 characters**). Source: [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) → **Copy** on that field.
+Paste **Single purpose** from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) into **Privacy → Single purpose description**. The draft is **931** characters (dashboard max **1,000**).
 
-```text
-RAG Moderation Assistant has one purpose: help community moderators decide whether reported user-generated content should stay on a platform or be removed, using AI-assisted analysis with retrieved community-guideline excerpts.
-
-In the side panel, the moderator supplies text by paste, selection, or pick mode (click or drag-select only—not whole-page scraping), then clicks Moderate. Content and settings go only to https://www.airesearchdog.net (shared pool) or Google Gemini when BYOK is enabled; the API returns keep/remove/maybe with explanations and policy citations. Optional Nextdoor helpers only speed the same workflow. No ads, no data sales, no background surveillance, no remote code. Every transfer is user-initiated moderation of text they chose to review.
-```
-
-Permission justifications follow the **same order as the Privacy form**: `storage` → `sidePanel` → `activeTab` → `tabs` → `clipboardRead` → `scripting` → `contextMenus` → **Host permission** (combined). See [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt).
+Permission justifications follow the **same order as the Privacy form**, which is the order in [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt): `storage` → `sidePanel` → `activeTab` → `clipboardRead` → `contextMenus` → `scripting` → `tabs` → **Host permission** (combined).
 
 ## Build and local QA
 
@@ -306,17 +302,17 @@ Permission justifications follow the **same order as the Privacy form**: `storag
 
 ## Permissions justification
 
-Dashboard: **Store listing** first (description → graphics → URLs), then **Privacy practices**. **Easiest lookup:** open [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html) in a browser — sections follow the console top-to-bottom (one **Copy** per field), or plain-text [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) with Ctrl+F. Markdown copies below: [Privacy practices justifications (paste)](#privacy-practices-justifications-paste).
+Dashboard: **Store listing** first (description → graphics → URLs), then **Privacy practices**. **Paste source for every ZIP upload:** [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) (Ctrl+F). Copy buttons: [STORE_DASHBOARD_PASTE.html](./STORE_DASHBOARD_PASTE.html). Markdown copies below match that file: [Privacy practices justifications (paste)](#privacy-practices-justifications-paste).
 
 | Permission (form order) | Why |
 |-------------------------|-----|
 | `storage` | Local moderator settings; not sold or used for ads |
 | `sidePanel` | Only moderation UI |
 | `activeTab` | Pick mode on the active tab after user starts capture |
-| `tabs` | Resolve active tab; open side panel from context menu / navigation helpers |
 | `clipboardRead` | Paste button after user click |
-| `scripting` | One-shot pick mode / optional Nextdoor queue UI |
 | `contextMenus` | Send selection to side panel |
+| `scripting` | One-shot pick mode / optional Nextdoor queue UI |
+| `tabs` | Resolve active tab; open side panel from context menu / navigation helpers |
 | Host permission (combined) | Nextdoor helpers + Production API + on-demand pick-mode origins |
 
 ### Privacy practices justifications (paste) {#privacy-practices-justifications-paste}

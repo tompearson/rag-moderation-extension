@@ -4,6 +4,7 @@ import {
   isNextdoorHost,
   isNextdoorModerationFeedUrl,
   isNextdoorNewsFeedUrl,
+  pickNewsFeedOpenPlan,
   shouldAutoOpenNextdoorNewsFeed,
   shouldNavigateTabToNewsFeed,
 } from '../lib/nextdoorFeedNav.js';
@@ -34,6 +35,46 @@ assert.equal(shouldAutoOpenNextdoorNewsFeed('https://nextdoor.com/for_sale_and_f
 assert.equal(shouldAutoOpenNextdoorNewsFeed('https://nextdoor.com/p/abc'), false);
 assert.equal(shouldAutoOpenNextdoorNewsFeed('https://www.google.com/'), true);
 assert.equal(shouldAutoOpenNextdoorNewsFeed('chrome://newtab'), false);
+
+const windowId = 1;
+assert.deepEqual(
+  pickNewsFeedOpenPlan(
+    [{ id: 7, url: 'https://nextdoor.com/news_feed/', active: true, windowId }],
+    windowId,
+  ),
+  { kind: 'already', tabId: 7, windowId },
+);
+assert.deepEqual(
+  pickNewsFeedOpenPlan(
+    [
+      { id: 1, url: 'https://mail.google.com/', active: true, windowId },
+      { id: 8, url: 'https://nextdoor.com/news_feed/', active: false, windowId },
+    ],
+    windowId,
+  ),
+  { kind: 'already', tabId: 8, windowId },
+);
+assert.deepEqual(
+  pickNewsFeedOpenPlan(
+    [{ id: 3, url: 'https://nextdoor.com/moderation_feed/', active: true, windowId }],
+    windowId,
+  ),
+  { kind: 'already', tabId: 3, windowId },
+);
+assert.deepEqual(
+  pickNewsFeedOpenPlan(
+    [
+      { id: 1, url: 'https://mail.google.com/', active: true, windowId },
+      { id: 9, url: 'https://nextdoor.com/news_feed/', active: true, windowId: 2 },
+    ],
+    windowId,
+  ),
+  { kind: 'already', tabId: 9, windowId: 2 },
+);
+assert.deepEqual(
+  pickNewsFeedOpenPlan([{ id: 1, url: 'https://mail.google.com/', active: true, windowId }], windowId),
+  { kind: 'create' },
+);
 
 assert.equal(
   NEXTDOOR_REASONS_FOR_REPORTING_URL,

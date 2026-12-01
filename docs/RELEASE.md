@@ -131,6 +131,8 @@ Every push/PR to `master` runs [.github/workflows/ci.yml](../.github/workflows/c
 
 The same ZIP from Releases can be uploaded to the Web Store when you are listed. See [STORE_CHECKLIST.md](./STORE_CHECKLIST.md) and [STORE_PACKAGING.md](./STORE_PACKAGING.md).
 
+After each upload, fill the review form from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) (privacy justifications, single purpose, listing description). Keep that file; update it when those answers change.
+
 **Public HTML guides** (install, privacy, contact, etc.) update via `npm run sync:public-guides` and Universal `deploy:prod` — no extension tag required for site-only doc changes.
 
 ### Ship on-site sideload download (production)

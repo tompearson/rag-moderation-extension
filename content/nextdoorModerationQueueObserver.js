@@ -190,12 +190,12 @@
     const n = readCountIncludingShadowDom();
 
     safeChromeCall(() => {
-      chrome.storage.local.get({ [AUTO_MODERATE_LOCAL_KEY]: true }, (local) => {
+      chrome.storage.local.get({ [AUTO_MODERATE_LOCAL_KEY]: false }, (local) => {
         if (!extensionContextLive()) {
           stopPolling();
           return;
         }
-        const autoModerateOn = local[AUTO_MODERATE_LOCAL_KEY] !== false;
+        const autoModerateOn = local[AUTO_MODERATE_LOCAL_KEY] === true;
         try {
           session.get([DISMISS_KEY], (sess) => {
             if (!extensionContextLive()) {
