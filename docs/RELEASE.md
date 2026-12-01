@@ -137,6 +137,8 @@ After each dashboard upload, fill the review form from [STORE_DASHBOARD_PASTE.tx
 
 ### Tag a store release
 
+**Keep git tags and manifests aligned:** for version `X.Y.Z`, set `packaging/manifest.store.json` and dev `manifest.json` to **`X.Y.Z`**, tag **`vX.Y.Z`**, and commit `docs/data/latest-release.json` from the same `package:store` run before pushing the tag. **Commit all pending release work before** bumping version or packaging.
+
 When you submit a given version to the Web Store (or any release you want on GitHub), tag **`master`** at the commit that matches that ZIP:
 
 ```bash

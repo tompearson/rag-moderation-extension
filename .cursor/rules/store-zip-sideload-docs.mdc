@@ -9,6 +9,8 @@ Building a store ZIP is **not done** when `dist/rag-moderation-assistant.zip` ex
 
 ## When the user asks to build / package a ZIP
 
+Confirm ship target and version per [.cursor/rules/version-next-release.mdc](version-next-release.mdc) (commit pending work and align manifests with **`vX.Y.Z`** first).
+
 **From `rag-moderation-extension`:**
 
 1. `npm test` then `npm run package:store` (writes `dist/*`, `docs/data/latest-release.json`, copies ZIP + syncs `get-latest-extension.html` into Universal `public/extension/`).

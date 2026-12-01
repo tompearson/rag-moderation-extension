@@ -91,11 +91,11 @@ await chrome.storage.local.set({ sharedPoolModerationsUsed: 4 })
 - **Sideload download page:** [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) — SHA256 must match `docs/data/latest-release.json` after `package:store` + deploy.
 - **Store publisher:** [info@airesearchdog.net](mailto:info@airesearchdog.net) · **Support dashboard (Google Group):** [research-dog-publishers](https://groups.google.com/g/research-dog-publishers) — see [STORE_CHECKLIST.md](docs/STORE_CHECKLIST.md#chrome-web-store-publisher--item), [CONTACT_EXTENSION.md](docs/CONTACT_EXTENSION.md).
 
-When packaging for users: `npm test` → `npm run package:store` → commit `docs/data/latest-release.json` with the change → deploy sideload (`npm run publish:latest-sideload` unless user asked local-only). Do **not** treat extension `git push` alone as updating the public ZIP.
+When packaging for users: commit pending work → align manifests with the next tag → `npm test` → `npm run package:store` → commit `docs/data/latest-release.json` (+ manifest bumps if needed) → tag `vX.Y.Z` on that commit → deploy sideload (`npm run publish:latest-sideload` unless local-only). **Git tag `vX.Y.Z`**, **`packaging/manifest.store.json`**, and dev **`manifest.json`** must all use the same **`X.Y.Z`**. Do **not** treat extension `git push` alone as updating the public ZIP.
 
 ### Versioning after v0.2.19
 
-**Released:** tag `v0.2.19`. **Day-to-day work** is toward **0.2.20** until Tom says **roll to the next version**. Commit subjects should say so (`v0.2.20: …`). On roll, **ask Tom** whether to bump the manifest package version and which ship target (store / sideload / tag) before running packaging. See [.cursor/rules/version-next-release.mdc](.cursor/rules/version-next-release.mdc).
+**Released:** tag `v0.2.19`. **Day-to-day work** is toward **0.2.20** until rolled again. Commit subjects should say so (`v0.2.20: …`). Before **`package:store`** or a new tag — including when Tom says **make a zip** / **build the ZIP** — **ask Tom** in one step: manifest bump?, ship target (store / sideload / both / local only), version number. Tom usually won’t say “bump”; you ask so you decide together. **Commit uncommitted release work before packaging.** See [.cursor/rules/version-next-release.mdc](.cursor/rules/version-next-release.mdc) and [.cursor/rules/build-zip-disambiguation.mdc](.cursor/rules/build-zip-disambiguation.mdc).
 
 ## Cursor rules (in repo)
 

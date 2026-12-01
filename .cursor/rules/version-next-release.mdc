@@ -1,5 +1,5 @@
 ---
-description: Commits target the next extension version after v0.2.19; bump manifest only when user asks to roll version.
+description: Commits target the next extension version after v0.2.19; bump manifest only after Tom confirms at roll or ZIP-build time.
 alwaysApply: true
 ---
 
@@ -14,18 +14,40 @@ alwaysApply: true
 - Prefix or clearly frame commits as **toward the next version** (e.g. `v0.2.20: …` or `toward v0.2.20: …`).
 - Do not describe new features/fixes as belonging to **0.2.19** unless explicitly fixing that tagged release.
 
-## Do not roll without Tom
+## Do not ship a new package without Tom
 
-- Do **not** bump `packaging/manifest.store.json` / `manifest.json` version, run release packaging, or create a new `v*` tag until Tom says **roll to the next version** (or equivalent).
+- Do **not** bump `packaging/manifest.store.json` / `manifest.json` version, run `package:store` / `publish:latest-sideload`, or create a new `v*` tag until Tom confirms (see triggers below).
 
-## When Tom says roll — ask first (required)
+## When Tom asks to roll or build a ZIP — ask first (required)
 
-Use **AskQuestion** (or one short clarifying message) before changing manifests or running release commands:
+**Triggers:** **roll to the next version**, **make a zip**, **build/package the ZIP**, **new zip**, or equivalent. Tom will **not** usually say “bump manifest”; **you ask** so you choose together.
+
+Do **not** run packaging until Tom picks a goal (or the message already states everything). Use **AskQuestion** (one form) before changing manifests or release commands — combine with [.cursor/rules/build-zip-disambiguation.mdc](build-zip-disambiguation.mdc):
 
 1. **Manifest package version** — Bump `packaging/manifest.store.json` (and dev `manifest.json` if needed)? **Required** for a new Chrome Web Store or sideload ZIP upload (store rejects same-or-lower version). **Skip** if the roll is docs-only, git tag bookkeeping, or Tom is not shipping a new package yet.
 2. **Ship target** — Web Store ZIP only, public sideload (`publish:latest-sideload`), git tag + GitHub Release, store + sideload, or manifest bump only with no package yet.
 3. **Version number** — Confirm next semver (default: current “in development” e.g. `0.2.20`) unless Tom names another.
 
-After Tom confirms: run only the chosen steps (`npm test` → `package:store` if packaging), commit `docs/data/latest-release.json` when packaging, tag `vX.Y.Z` if requested, update [store submission log](../docs/STORE_CHECKLIST.md#store-submission-log) for store uploads.
+## Git tags ↔ manifests (stay in sync)
+
+One release = one semver **`X.Y.Z`** everywhere:
+
+| Place | Format |
+|-------|--------|
+| Git annotated tag | `vX.Y.Z` |
+| `packaging/manifest.store.json` → `version` | `X.Y.Z` |
+| Dev `manifest.json` → `version` | `X.Y.Z` |
+| `docs/data/latest-release.json` → `version` | `X.Y.Z` (from `package:store`) |
+
+Bump **both** manifest files to the agreed version before packaging (when bumping is yes). Tag **`vX.Y.Z`** on the commit that includes those manifest values and the `latest-release.json` produced for that same build — store ZIP, GitHub Release (CI uses the tag), and git history should all agree.
+
+## Release order (after Tom confirms)
+
+1. **Commit pending work first** — If the tree has uncommitted release-worthy changes, **commit them before** manifest bump / `package:store` (get Tom’s OK to commit; do not package on a dirty tree mixed with unrelated WIP).
+2. **Bump manifests** (if yes) — set `packaging/manifest.store.json` and root `manifest.json` to **`X.Y.Z`** matching the chosen tag (no `v` prefix in JSON).
+3. **`npm test`** → **`npm run package:store`** (if packaging).
+4. **Release commit** — commit manifest version(s) + `docs/data/latest-release.json` together when they were not already on `HEAD`.
+5. **Tag** — `git tag -a vX.Y.Z` on that commit (push tag when Tom asks).
+6. **Ship target** — sideload deploy, store submission log, etc. per step 2 of the ask form.
 
 When manifest is bumped, update this rule’s “in development” number to the *following* version (e.g. after rolling to `0.2.20`, commits target `0.2.21`).

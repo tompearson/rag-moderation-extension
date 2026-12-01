@@ -1,13 +1,21 @@
 ---
-description: When the user asks to build/package the ZIP, ask which target (Chrome Web Store vs public sideload).
+description: When Tom asks to build/package a ZIP, ask ship target + manifest bump + version (see version-next-release.mdc); do not package until confirmed.
 alwaysApply: true
 ---
 
 # “Build the ZIP” — ask which target
 
-The phrase **build the ZIP** / **package the ZIP** / **new zip** is ambiguous. **Do not run packaging until the user picks a goal** (or their message already states it, e.g. “for Web Store upload”).
+Phrases like **build the ZIP**, **package the ZIP**, **make a zip**, or **new zip** mean Tom wants a release artifact — but details are ambiguous. **Do not run packaging** until Tom confirms (or the message already states everything, e.g. “Web Store 0.2.20, bump manifest”).
 
-Use **AskQuestion** or one short clarifying question if unclear.
+**Ask in one step** (see [.cursor/rules/version-next-release.mdc](version-next-release.mdc)):
+
+1. **Manifest package version** — bump for this ZIP? (required for store/sideload upload; skip if local-only rehearsal without a new version.)
+2. **Ship target** — Web Store only (Option A), public sideload (`publish:latest-sideload`), both, or local ZIP only (no deploy).
+3. **Version number** — confirm semver (default: current “in development”, e.g. `0.2.20`).
+
+Use **AskQuestion** when any of those is unclear. Tom rarely says “bump”; the question is how you decide correctly.
+
+After Tom confirms, follow **release order** in [version-next-release.mdc](version-next-release.mdc): **commit pending work first**, then bump manifests and tag to the **same** semver (`vX.Y.Z` ↔ `X.Y.Z` in manifests).
 
 ## Option A — Chrome Web Store upload (local artifact)
 
