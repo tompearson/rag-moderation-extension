@@ -14,9 +14,18 @@ alwaysApply: true
 - Prefix or clearly frame commits as **toward the next version** (e.g. `v0.2.20: …` or `toward v0.2.20: …`).
 - Do not describe new features/fixes as belonging to **0.2.19** unless explicitly fixing that tagged release.
 
-## Do not roll version without Tom
+## Do not roll without Tom
 
-- Do **not** bump `packaging/manifest.store.json` / `manifest.json` version, run release packaging for a new public version, or create a new `v*` tag until Tom says **roll to the next version** (or equivalent).
-- After a roll: bump manifest → `npm test` → `npm run package:store` → commit `docs/data/latest-release.json` when shipping → tag `vX.Y.Z` → update [store submission log](../docs/STORE_CHECKLIST.md#store-submission-log) when relevant.
+- Do **not** bump `packaging/manifest.store.json` / `manifest.json` version, run release packaging, or create a new `v*` tag until Tom says **roll to the next version** (or equivalent).
 
-When Tom rolls version, update this rule’s “in development” version number in the same change (or ask Tom for the new target).
+## When Tom says roll — ask first (required)
+
+Use **AskQuestion** (or one short clarifying message) before changing manifests or running release commands:
+
+1. **Manifest package version** — Bump `packaging/manifest.store.json` (and dev `manifest.json` if needed)? **Required** for a new Chrome Web Store or sideload ZIP upload (store rejects same-or-lower version). **Skip** if the roll is docs-only, git tag bookkeeping, or Tom is not shipping a new package yet.
+2. **Ship target** — Web Store ZIP only, public sideload (`publish:latest-sideload`), git tag + GitHub Release, store + sideload, or manifest bump only with no package yet.
+3. **Version number** — Confirm next semver (default: current “in development” e.g. `0.2.20`) unless Tom names another.
+
+After Tom confirms: run only the chosen steps (`npm test` → `package:store` if packaging), commit `docs/data/latest-release.json` when packaging, tag `vX.Y.Z` if requested, update [store submission log](../docs/STORE_CHECKLIST.md#store-submission-log) for store uploads.
+
+When manifest is bumped, update this rule’s “in development” number to the *following* version (e.g. after rolling to `0.2.20`, commits target `0.2.21`).

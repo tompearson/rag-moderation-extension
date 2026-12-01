@@ -95,7 +95,7 @@ When packaging for users: `npm test` → `npm run package:store` → commit `doc
 
 ### Versioning after v0.2.19
 
-**Released:** tag `v0.2.19`. **Day-to-day work** is toward **0.2.20** until Tom says **roll to the next version**. Commit subjects should say so (`v0.2.20: …`). Do not bump manifest or cut a new tag until that roll request. See [.cursor/rules/version-next-release.mdc](.cursor/rules/version-next-release.mdc).
+**Released:** tag `v0.2.19`. **Day-to-day work** is toward **0.2.20** until Tom says **roll to the next version**. Commit subjects should say so (`v0.2.20: …`). On roll, **ask Tom** whether to bump the manifest package version and which ship target (store / sideload / tag) before running packaging. See [.cursor/rules/version-next-release.mdc](.cursor/rules/version-next-release.mdc).
 
 ## Cursor rules (in repo)
 
