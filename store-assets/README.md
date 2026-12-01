@@ -10,7 +10,8 @@ Checklist context: [docs/STORE_CHECKLIST.md](../docs/STORE_CHECKLIST.md) (Prepar
 |--------|---------|
 | `screenshots/` | Listing screenshots (side panel, Moderate result, Options, etc.) |
 | `icons/` | Extra store graphics if the dashboard asks beyond manifest icons (usually use repo `icons/` for 16/48/128 in the CRX) |
-| `promo/` | Optional marquee / small promo tiles if you use them |
+| `promo/` | Small promo tile (**440×280**) |
+| `Marquee/` | Optional marquee promo tile (**1400×560**) |
 
 ## Capture workflow
 
@@ -62,6 +63,16 @@ Re-render after copy or color tweaks:
 ```bash
 python scripts/render-small-promo-tile.py
 ```
+
+### Marquee promo tile (`Marquee/`)
+
+| Spec | Detail |
+|------|--------|
+| Canvas | **1400×560** |
+| Format | PNG or JPEG (dashboard rules) |
+| File | `marquee-promo-tile-1400x560.png` |
+
+Upload under **Graphic assets → Marquee promo tile** (optional).
 
 ## Icons in the CRX vs dashboard
 
