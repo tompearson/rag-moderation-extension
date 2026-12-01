@@ -152,7 +152,7 @@
     <h1>Chrome Web Store dashboard — copy fields</h1>
     <p class="lead">
       Use this on every ZIP upload, together with <code>STORE_DASHBOARD_PASTE.txt</code> (the file to keep).
-      Privacy justifications, single purpose, and the listing description match that file. Single purpose is 931 characters (dashboard max 1,000).
+      Privacy justifications, single purpose, listing description, and image paths match STORE_DASHBOARD_PASTE.txt. Single purpose is 931 characters (dashboard max 1,000).
     </p>
 
     <div id="fields"></div>
@@ -168,7 +168,7 @@
 How it works:
 1. Pin the toolbar icon and open the side panel.
 2. Add content via pick mode, Paste, or right-click Send selection to RAG Moderation.
-3. Optionally add post context and set feed location in Options.
+3. Set feed location and other preferences in Options.
 4. Click Moderate for a decision, reason, breakdown, and policy citations.
 5. You remain in control of the final moderation decision on your platform.
 
@@ -228,7 +228,7 @@ Optional Nextdoor helpers only speed that same workflow. No ads, no data sales, 
               title: 'Store icon (128×128)',
               where: 'Graphic assets → Store icon',
               note: true,
-              text: 'Upload: icons/icon-128.png (from repo root).',
+              text: 'Upload: icons/icon-128.png',
             },
             {
               id: 'promo-video',
@@ -242,12 +242,13 @@ Optional Nextdoor helpers only speed that same workflow. No ads, no data sales, 
               title: 'Screenshots (up to 5)',
               where: 'Graphic assets → Screenshots',
               note: true,
-              text: `Upload from store-assets/screenshots/ (suggested order):
-01-side-panel-ready.png
-02-pick-mode.png
-03-content-ready.png
-04-moderation-pending.png
-05-moderation-results.png`,
+              text: `Upload (repo paths; 1280×800):
+store-assets/screenshots/01-side-panel-ready.png
+store-assets/screenshots/02-pick-mode.png
+store-assets/screenshots/03-content-ready.png
+store-assets/screenshots/04-moderation-pending.png
+store-assets/screenshots/05-moderation-results.png
+Optional: store-assets/screenshots/00-full-screen-no-panel-ready.png`,
             },
             {
               id: 'small-promo',

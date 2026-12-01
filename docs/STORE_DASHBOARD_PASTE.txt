@@ -22,6 +22,51 @@ Support contact page: https://www.airesearchdog.net/extension/contact
 Support email: help@airesearchdog.net
 Google Group: https://groups.google.com/g/research-dog-publishers
 
+======================================================================
+Store listing — images (dashboard upload only; not in the ZIP)
+======================================================================
+Paths are under the extension repo root. Details: store-assets/README.md
+
+----------------------------------------------------------------------
+IMAGE: Store icon (128×128)
+Dashboard: Store listing → Graphic assets → Store icon
+----------------------------------------------------------------------
+icons/icon-128.png
+
+----------------------------------------------------------------------
+IMAGES: Screenshots (1280×800 PNG; up to 5 on the listing)
+Dashboard: Store listing → Graphic assets → Screenshots
+Suggested upload order (01–05); skip 00 unless you want a hero frame
+----------------------------------------------------------------------
+store-assets/screenshots/00-full-screen-no-panel-ready.png  (optional)
+store-assets/screenshots/01-side-panel-ready.png
+store-assets/screenshots/02-pick-mode.png
+store-assets/screenshots/03-content-ready.png
+store-assets/screenshots/04-moderation-pending.png
+store-assets/screenshots/05-moderation-results.png
+
+----------------------------------------------------------------------
+IMAGE: Small promo tile (440×280)
+Dashboard: Store listing → Graphic assets → Small promo tile
+----------------------------------------------------------------------
+store-assets/promo/small-promo-tile-440x280.png
+
+----------------------------------------------------------------------
+IMAGE: Marquee promo tile (1400×560, optional)
+Dashboard: Store listing → Graphic assets → Marquee promo tile
+----------------------------------------------------------------------
+store-assets/Marquee/marquee-promo-tile-1400x560.png
+
+----------------------------------------------------------------------
+NOTE: Global promo video (YouTube URL)
+Dashboard: Store listing → Graphic assets
+----------------------------------------------------------------------
+Leave empty.
+
+======================================================================
+Privacy practices (paste text below)
+======================================================================
+
 Remote code (Privacy practices): No — not using remote code
 
 ----------------------------------------------------------------------
@@ -117,7 +162,7 @@ RAG Moderation Assistant is a side panel for community moderators who review rep
 How it works:
 1. Pin the toolbar icon and open the side panel.
 2. Add content via pick mode, Paste, or right-click Send selection to RAG Moderation.
-3. Optionally add post context and set feed location in Options.
+3. Set feed location and other preferences in Options.
 4. Click Moderate for a decision, reason, breakdown, and policy citations.
 5. You remain in control of the final moderation decision on your platform.
 
