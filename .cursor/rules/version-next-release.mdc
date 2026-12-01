@@ -1,0 +1,22 @@
+---
+description: Commits target the next extension version after v0.2.19; bump manifest only when user asks to roll version.
+alwaysApply: true
+---
+
+# Next-version commits (post v0.2.19)
+
+**Released:** `v0.2.19` (Chrome Web Store submission; git tag `v0.2.19`).
+
+**In development:** work is for the **next** version (**0.2.20** until rolled again).
+
+## Commit messages
+
+- Prefix or clearly frame commits as **toward the next version** (e.g. `v0.2.20: …` or `toward v0.2.20: …`).
+- Do not describe new features/fixes as belonging to **0.2.19** unless explicitly fixing that tagged release.
+
+## Do not roll version without Tom
+
+- Do **not** bump `packaging/manifest.store.json` / `manifest.json` version, run release packaging for a new public version, or create a new `v*` tag until Tom says **roll to the next version** (or equivalent).
+- After a roll: bump manifest → `npm test` → `npm run package:store` → commit `docs/data/latest-release.json` when shipping → tag `vX.Y.Z` → update [store submission log](../docs/STORE_CHECKLIST.md#store-submission-log) when relevant.
+
+When Tom rolls version, update this rule’s “in development” version number in the same change (or ask Tom for the new target).
