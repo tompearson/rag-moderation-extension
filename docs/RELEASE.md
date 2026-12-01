@@ -17,7 +17,7 @@ Until the extension is on the Chrome Web Store, **GitHub Releases** is the prima
 - [For testers — install from a release ZIP](#for-testers--install-from-a-release-zip)
   - [Pin the icon (toolbar)](#pin-the-icon-toolbar)
 - [What the automation runs](#what-the-automation-runs)
-- [Later — Chrome Web Store](#later--chrome-web-store)
+- [Chrome Web Store](#chrome-web-store)
   - [Ship on-site sideload download (production)](#ship-on-site-sideload-download-production)
 
 ## For maintainers — cut a release
@@ -127,11 +127,24 @@ On tag push, [.github/workflows/release.yml](../.github/workflows/release.yml):
 
 Every push/PR to `master` runs [.github/workflows/ci.yml](../.github/workflows/ci.yml) (tests + packaging smoke).
 
-## Later — Chrome Web Store
+## Chrome Web Store
 
-The same ZIP from Releases can be uploaded to the Web Store when you are listed. See [STORE_CHECKLIST.md](./STORE_CHECKLIST.md) and [STORE_PACKAGING.md](./STORE_PACKAGING.md).
+The same store-shaped ZIP (`npm run package:store` → `dist/rag-moderation-assistant.zip`) goes to the **Chrome Web Store** and to sideload/GitHub Releases. Listing workflow: [STORE_CHECKLIST.md](./STORE_CHECKLIST.md) · [STORE_PACKAGING.md](./STORE_PACKAGING.md) · **submission log:** [STORE_CHECKLIST.md#store-submission-log](./STORE_CHECKLIST.md#store-submission-log).
 
-After each upload, fill the review form from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) (privacy justifications, single purpose, listing description). Keep that file; update it when those answers change.
+**Current store package (Dec 2026):** version **0.2.19**, in review / going live — see the [store submission log](./STORE_CHECKLIST.md#store-submission-log).
+
+After each dashboard upload, fill the review form from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) (privacy justifications, single purpose, listing description).
+
+### Tag a store release
+
+When you submit a given version to the Web Store (or any release you want on GitHub), tag **`master`** at the commit that matches that ZIP:
+
+```bash
+git tag -a v0.2.19 -m "v0.2.19 — Chrome Web Store submission"
+git push origin v0.2.19
+```
+
+That runs the [Release workflow](../.github/workflows/release.yml) (tests, package, GitHub Release asset, notify email). The **store listing** still updates only via the developer dashboard; the tag records which source build was uploaded.
 
 **Public HTML guides** (install, privacy, contact, etc.) update via `npm run sync:public-guides` and Universal `deploy:prod` — no extension tag required for site-only doc changes.
 

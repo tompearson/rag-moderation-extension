@@ -8,6 +8,7 @@
 - [Prepare your extension (official guide)](#prepare-your-extension-official-guide)
 - [Publish your extension (official guide)](#publish-your-extension-official-guide)
 - [Chrome Web Store publisher & item](#chrome-web-store-publisher--item)
+- [Store submission log](#store-submission-log)
 - [Chrome Web Store dashboard (click path)](#chrome-web-store-dashboard-click-path)
 - [Single purpose](#single-purpose)
 - [Build and local QA](#build-and-local-qa)
@@ -34,6 +35,20 @@ Maintainer reference (not shipped in the CRX).
 | **Support dashboard (Google Group)** | [research-dog-publishers](https://groups.google.com/g/research-dog-publishers) — our group hub for extension support, announcements, and publisher coordination (optional in **Store listing**; day-to-day install help: [extension/contact](https://www.airesearchdog.net/extension/contact) / **help@**) |
 
 **Publisher ID** = developer account segment in the devconsole URL (not the extension ID). **Extension ID** = per listing install ID from `chrome://extensions`; add it to `lib/recaptcha-bridge-extension-ids.json` before shared-pool **Moderate** from the store build ([Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard)).
+
+---
+
+## Store submission log {#store-submission-log}
+
+Track each **Chrome Web Store** package (not the public sideload page unless you also [ship sideload](RELEASE.md#ship-on-site-sideload-download-production)). Update status when review completes or you publish.
+
+| Status | Version | Upload ZIP SHA256 | Git ref | Notes |
+|--------|---------|-------------------|---------|-------|
+| **In review → going live** | **0.2.19** | `ac734466946956e83f1bd501917df20b7edaedeb9dfa3cdfda53b41d3b79b328` | git tag **`v0.2.19`** | First listing submission; package `dist/rag-moderation-assistant.zip`; paste fields from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt). After approval: [Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard) + [Phase G](#phase-g--after-approval). |
+
+Canonical metadata: [docs/data/latest-release.json](./data/latest-release.json). Bump `packaging/manifest.store.json` before the **next** dashboard upload.
+
+**Git tag:** Push **`v0.2.19`** on the commit that matches the uploaded ZIP so GitHub Releases, `manifest.json` version, and store version stay aligned ([RELEASE.md](./RELEASE.md#for-maintainers--cut-a-release)). A tag does **not** publish the Web Store listing or update [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) unless you also run sideload deploy.
 
 ---
 
