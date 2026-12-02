@@ -18,5 +18,19 @@ const withSources = renderRagSourcesFoldHtml(
   { moderationMode: 'rag' },
 );
 assert.match(withSources, /Retrieved guidelines \(1\)/);
+assert.match(withSources, /title="No tag boost — nearest article"/);
+
+const withTags = renderRagSourcesFoldHtml(
+  [
+    {
+      title: 'For Sale',
+      source: 'https://help.nextdoor.com/s/article/Best-practices-For-Sale-Free',
+      preview: 'snippet',
+      matchedTags: ['commerce'],
+    },
+  ],
+  { moderationMode: 'rag' },
+);
+assert.match(withTags, /title="Tag boost: commerce"/);
 
 console.log('test-formatters-rag: ok');
