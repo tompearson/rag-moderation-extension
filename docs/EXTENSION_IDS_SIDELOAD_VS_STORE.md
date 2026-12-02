@@ -24,7 +24,7 @@ This doc explains why **sideload testers** often need per-machine setup while **
 
 | Install path | Who | Extension ID | Shared-pool reCAPTCHA |
 |--------------|-----|--------------|------------------------|
-| **Chrome / Edge Web Store** ([listing](https://chromewebstore.google.com/detail/rag-moderation-assistant/pdblhmdlmipoibmpinedjigjddfbbjci)) | All store users | **`pdblhmdlmipoibmpinedjigjddfbbjci`** (one ID for everyone on that listing) | Allowlisted in `lib/recaptcha-bridge-extension-ids.json` — sync + **`deploy:prod`** to activate on production bridge |
+| **Chrome / Edge Web Store** ([listing](https://chromewebstore.google.com/detail/bbifcdiehelhdppkgahfilbikebgodme)) | All store users | **`bbifcdiehelhdppkgahfilbikebgodme`** (one ID for everyone on that listing) | Allowlisted in `lib/recaptcha-bridge-extension-ids.json` — sync + **`deploy:prod`** to activate on production bridge |
 | **Sideload** — unzip + **Load unpacked** | Testers, devs | **Often different** per computer and per folder path | Each distinct unpacked ID must be on the allowlist **or** the tester uses **BYOK** |
 | **Dev** — Load unpacked on **repo root** | Maintainers | Another ID (path-based) | Same as sideload — allowlist or BYOK |
 
@@ -102,7 +102,7 @@ Canonical list in git: `lib/recaptcha-bridge-extension-ids.json`.
 
 **Store listing ID (reCAPTCHA allowlist)**
 
-- **ID:** `pdblhmdlmipoibmpinedjigjddfbbjci` — already in `lib/recaptcha-bridge-extension-ids.json`.
+- **ID:** `bbifcdiehelhdppkgahfilbikebgodme` — copy from **View in store** or `chrome://extensions` after a store install (devconsole edit URL may show a different item key).
 - **Ship to production:** `npm run sync:recaptcha-bridge` (from this repo) → Universal `npm run deploy:prod`.
 
 **After future store republish (if Google ever changed ID — rare)**

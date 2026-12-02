@@ -31,7 +31,7 @@ Maintainer reference (not shipped in the CRX).
 | **Publisher ID** | `bb82e6dd-78ee-44d3-8bcf-c04973e46d5c` |
 | **Publisher account (Chrome)** | [info@airesearchdog.net](mailto:info@airesearchdog.net) — Google account on the developer registration / dashboard |
 | **Developer dashboard** | [devconsole](https://chrome.google.com/webstore/devconsole/bb82e6dd-78ee-44d3-8bcf-c04973e46d5c) |
-| **RAG Moderation Assistant (listing)** | Extension ID `bbonemfjjakfkiogdhnplmbdbggbkjmc` · [edit item](https://chrome.google.com/webstore/devconsole/bb82e6dd-78ee-44d3-8bcf-c04973e46d5c/bbonemfjjakfkiogdhnplmbdbggbkjmc/edit) |
+| **RAG Moderation Assistant (listing)** | Store install ID **`bbifcdiehelhdppkgahfilbikebgodme`** · [listing](https://chromewebstore.google.com/detail/bbifcdiehelhdppkgahfilbikebgodme) · [edit item](https://chrome.google.com/webstore/devconsole/bb82e6dd-78ee-44d3-8bcf-c04973e46d5c/bbonemfjjakfkiogdhnplmbdbggbkjmc/edit) (dashboard item key ≠ public install ID) |
 | **Support dashboard (Google Group)** | [research-dog-publishers](https://groups.google.com/g/research-dog-publishers) — our group hub for extension support, announcements, and publisher coordination (optional in **Store listing**; day-to-day install help: [extension/contact](https://www.airesearchdog.net/extension/contact) / **help@**) |
 
 **Publisher ID** = developer account segment in the devconsole URL (not the extension ID). **Extension ID** = per listing install ID from `chrome://extensions`; add it to `lib/recaptcha-bridge-extension-ids.json` before shared-pool **Moderate** from the store build ([Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard)).

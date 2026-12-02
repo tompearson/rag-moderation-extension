@@ -16,7 +16,8 @@ Upload package: dist/rag-moderation-assistant.zip
 
 Publisher ID: bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
 Publisher email: info@airesearchdog.net
-Extension ID (listing): bbonemfjjakfkiogdhnplmbdbggbkjmc
+Extension ID (store install; invite links): bbifcdiehelhdppkgahfilbikebgodme
+Dashboard item URL key (devconsole): bbonemfjjakfkiogdhnplmbdbggbkjmc
 Privacy policy URL: https://www.airesearchdog.net/extension/privacy
 Support contact page: https://www.airesearchdog.net/extension/contact
 Support email: help@airesearchdog.net
