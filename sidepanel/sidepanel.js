@@ -2627,7 +2627,10 @@ function renderResults(result, apiOrigin, flags) {
     ${mode ? `<p class="muted">Mode: ${mode}${contract ? ` · ${contract}` : ''}</p>` : ''}
     ${timingLine}
     ${renderContextImpactHtml(result.contextImpact)}
-    ${renderRagSourcesFoldHtml(result.ragSources, { moderationMode: result.moderationMode })}
+    ${renderRagSourcesFoldHtml(result.ragSources, {
+      moderationMode: result.moderationMode,
+      moderationResult: result,
+    })}
     ${renderGeminiAiDisclaimerAfterRagHtml()}
   `;
   resultsEl.classList.remove('hidden');
