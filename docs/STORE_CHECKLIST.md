@@ -9,6 +9,7 @@
 - [Publish your extension (official guide)](#publish-your-extension-official-guide)
 - [Chrome Web Store publisher & item](#chrome-web-store-publisher--item)
 - [Store submission log](#store-submission-log)
+- [Update an existing published item (same listing)](#update-existing-published-item)
 - [Chrome Web Store dashboard (click path)](#chrome-web-store-dashboard-click-path)
 - [Single purpose](#single-purpose)
 - [Build and local QA](#build-and-local-qa)
@@ -45,11 +46,70 @@ Track each **Chrome Web Store** package (not the public sideload page unless you
 
 | Status | Version | Upload ZIP SHA256 | Git ref | Notes |
 |--------|---------|-------------------|---------|-------|
-| **In review → going live** | **0.2.19** | `ac734466946956e83f1bd501917df20b7edaedeb9dfa3cdfda53b41d3b79b328` | git tag **`v0.2.19`** | First listing submission; package `dist/rag-moderation-assistant.zip`; paste fields from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt). After approval: [Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard) + [Phase G](#phase-g--after-approval). |
+| **Published (Unlisted)** | **0.2.19** | `ac734466946956e83f1bd501917df20b7edaedeb9dfa3cdfda53b41d3b79b328` | git tag **`v0.2.19`** | First listing; visibility **Unlisted**; install link works in incognito (not store search). |
+| **In review** | **0.2.20** | `c2587982abc9efbc5c49dc7a4070fa1c23dbc249f6b3e1567e3acedaf3756509` | git tag **`v0.2.20`** | Package update on same item (not **New item**); see [update flow](#update-existing-published-item). |
 
 Canonical metadata: [docs/data/latest-release.json](./data/latest-release.json). Bump `packaging/manifest.store.json` before the **next** dashboard upload.
 
-**Git tag:** Push **`v0.2.19`** on the commit that matches the uploaded ZIP so GitHub Releases, `manifest.json` version, and store version stay aligned ([RELEASE.md](./RELEASE.md#for-maintainers--cut-a-release)). A tag does **not** publish the Web Store listing or update [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) unless you also run sideload deploy.
+**Git tag:** Push **`v0.2.20`** (and earlier tags) on commits that match uploaded ZIPs so GitHub Releases, `manifest.json` version, and store version stay aligned ([RELEASE.md](./RELEASE.md#for-maintainers--cut-a-release)). A tag does **not** publish the Web Store listing or update [get-latest-extension](https://www.airesearchdog.net/extension/get-latest-extension) unless you also run sideload deploy.
+
+---
+
+## Update an existing published item (same listing) {#update-existing-published-item}
+
+Use this after the **first** listing is live. Do **not** click **New item** for a version bump — that creates a **second** extension (new install ID, refill every tab).
+
+### Three things the dashboard mixes up
+
+| Action | What it actually does |
+|--------|------------------------|
+| **Save draft** (Store listing, Privacy, Distribution, …) | Saves **metadata** on the draft. Does **not** open a file picker or change the package version. |
+| **Upload new package** (**Build → Package** only) | Replaces the draft **ZIP** (this is how **0.2.21**, etc. get in). |
+| **Submit for review** | Sends **whatever the draft is now** — package version **plus** saved metadata. Enabled when required fields are filled even if you never uploaded a new ZIP. |
+| **Publish** (when status is **Ready to publish**) | Applies an **already-approved** staged submission (often **metadata-only**, e.g. **Unlisted** on the **same** package version). Does **not** upload a local ZIP. |
+
+**Rule:** On **Package**, confirm **Draft → Version** is the semver you intend **before** **Submit for review**. If Draft still shows the old version, you are not submitting your new build.
+
+### Visibility-only vs package update
+
+| Change | New ZIP? | Review |
+|--------|----------|--------|
+| **Distribution → Visibility** (e.g. Public ↔ Unlisted) | No | Often **fast** / instant; approval email may still say the **current** package version (e.g. **0.2.19**). |
+| New code / higher `manifest` version | Yes — `npm run package:store` → **Upload new package** | Normal package review; email should name the **new** version (e.g. **0.2.20**). |
+
+### When **Upload new package** is grayed out
+
+Usually a **staged** submission is in the way:
+
+1. Item status **Ready to publish** (deferred publish after an approved change). **Draft** and **Published** may show the **same** version on the Package tab.
+2. **Publish** first (see below), then reload → **Upload new package** should enable.
+3. Alternatively cancel/discard the staged submission from the item **⋮** menu if you prefer not to publish that change yet.
+
+**Roll back** being enabled only means a published package exists; it does not replace upload.
+
+### Where **Publish** hides (UI moves between tabs)
+
+If **Package** only shows **Roll back** and grayed **Upload**, look for **Publish** / **Publish changes** on:
+
+1. **Build → Status**
+2. **Build → Store listing** (top of the page, not only inside the form)
+3. **All items** list row or **⋮** menu for the item
+
+Status line **Ready to publish** means: publish the staged approval before starting a new package upload (unless you cancel that submission).
+
+### Recommended order (version bump on same item)
+
+1. **From `rag-moderation-extension`:** bump `packaging/manifest.store.json` (+ dev `manifest.json`) → `npm test` → `npm run package:store`.
+2. Open existing item on [publisher dashboard](https://chrome.google.com/webstore/devconsole/bb82e6dd-78ee-44d3-8bcf-c04973e46d5c) (**not** New item).
+3. If status is **Ready to publish** → **Publish** (or cancel staged) so upload is not blocked.
+4. **Build → Package** → **Upload new package** → `dist/rag-moderation-assistant.zip`.
+5. Confirm **Draft** shows the new **Version**; fix sidebar **red** errors only (listing/privacy/distribution usually persist).
+6. **Submit for review**; wait for approval email with the **new** version.
+7. If deferred: **Publish** again when **Ready to publish**; confirm `chrome://extensions` on a store install.
+
+Install link stays the same for the life of the item (e.g. `https://chromewebstore.google.com/detail/bbifcdiehelhdppkgahfilbikebgodme`).
+
+Official: [Update your Chrome Web Store item](https://developer.chrome.com/docs/webstore/update).
 
 ---
 
@@ -278,7 +338,7 @@ Details: [EXTENSION_IDS_SIDELOAD_VS_STORE.md](./EXTENSION_IDS_SIDELOAD_VS_STORE.
 - [ ] Complete [Phase E](#phase-e--after-first-upload-maintainer-not-in-dashboard) (store ID + reCAPTCHA) before public shared-pool Moderate.
 - [ ] Run production [SMOKE_TEST.md](./SMOKE_TEST.md) on the **store-installed** extension.
 - [ ] Update public install copy if the live store URL differs from placeholders in [INSTALL_RAG_MODERATION_EXTENSION_CHROME.md](./INSTALL_RAG_MODERATION_EXTENSION_CHROME.md) (sync guides + `deploy:prod` when the listing URL is final).
-- [ ] Future updates: bump `packaging/manifest.store.json` version → `npm run package:store` → dashboard → **Package** → **Upload new package** → paste review fields again from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) → fill changelog if asked → **Submit for review** ([Update your item](https://developer.chrome.com/docs/webstore/update)).
+- [ ] Future updates: follow [Update an existing published item](#update-existing-published-item); paste from [STORE_DASHBOARD_PASTE.txt](./STORE_DASHBOARD_PASTE.txt) only when review fields change or the sidebar shows errors.
 
 ---
 
