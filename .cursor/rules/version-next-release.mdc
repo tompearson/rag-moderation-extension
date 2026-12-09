@@ -5,13 +5,13 @@ alwaysApply: true
 
 # Next-version commits (post v0.2.19)
 
-**Released:** `v0.2.19` (Chrome Web Store submission; git tag `v0.2.19`).
+**Released:** `v0.2.19` (Chrome Web Store submission; git tag `v0.2.19`). Store package **0.2.20** rolled for next dashboard upload (tag `v0.2.20` when Tom confirms).
 
-**In development:** work is for the **next** version (**0.2.20** until rolled again).
+**In development:** work is for the **next** version (**0.2.21** until rolled again).
 
 ## Commit messages
 
-- Prefix or clearly frame commits as **toward the next version** (e.g. `v0.2.20: …` or `toward v0.2.20: …`).
+- Prefix or clearly frame commits as **toward the next version** (e.g. `v0.2.21: …` or `toward v0.2.21: …`).
 - Do not describe new features/fixes as belonging to **0.2.19** unless explicitly fixing that tagged release.
 
 ## Do not ship a new package without Tom

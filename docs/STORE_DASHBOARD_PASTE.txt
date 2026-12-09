@@ -14,6 +14,7 @@ review text matches the ZIP.
 Upload package: dist/rag-moderation-assistant.zip
 (From rag-moderation-extension: npm run package:store)
 
+Publisher dashboard (bookmark): https://chrome.google.com/webstore/devconsole/bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
 Publisher ID: bb82e6dd-78ee-44d3-8bcf-c04973e46d5c
 Publisher email: info@airesearchdog.net
 Extension ID (store install; invite links): bbifcdiehelhdppkgahfilbikebgodme
