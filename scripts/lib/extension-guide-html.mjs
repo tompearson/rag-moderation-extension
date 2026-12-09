@@ -12,6 +12,9 @@ export const EXTENSION_AI_GENERATED_ANALYSIS_PATH = '/extension/important-ai-gen
 /** Policy compliance matrix (HTML + PDF under /extension/downloads/). */
 export const EXTENSION_POLICY_COMPLIANCE_MATRIX_PATH = '/extension/nextdoor-policy-compliance-matrix';
 
+/** Holiday scam advisory (HTML + PDF under /extension/downloads/). */
+export const EXTENSION_HOLIDAY_SCAM_TIPS_PATH = '/extension/holiday-scam-tips';
+
 /** Top-level documentation index (public/extension/index.html). */
 export const EXTENSION_DOCS_HOME_PATH = '/extension/guides';
 
@@ -35,6 +38,7 @@ export const EXTENSION_GUIDE_SITEMAP = [
   { href: '/extension/get-gemini-api-key', label: 'Gemini API key' },
   { href: '/extension/important-ai-generated-analysis', label: 'AI-generated notice' },
   { href: EXTENSION_POLICY_COMPLIANCE_MATRIX_PATH, label: 'Policy compliance matrix' },
+  { href: EXTENSION_HOLIDAY_SCAM_TIPS_PATH, label: 'Holiday scam tips' },
   { href: '/extension/contact', label: 'Contact' },
   { href: '/extension/privacy', label: 'Privacy policy' },
   { href: '/extension/terms', label: 'Terms of use' },

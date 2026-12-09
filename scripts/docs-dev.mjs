@@ -34,6 +34,7 @@ const EXTENSION_PATHS = [
   '/extension/contact',
   '/extension/get-latest-extension',
   '/extension/nextdoor-policy-compliance-matrix',
+  '/extension/holiday-scam-tips',
   '/extension/invite-sample-report',
 ];
 

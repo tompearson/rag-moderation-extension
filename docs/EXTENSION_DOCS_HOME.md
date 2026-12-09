@@ -30,8 +30,10 @@ This page is the **top-level home** for all public **RAG Moderation Assistant** 
 
 9. **[Nextdoor Policy Compliance Matrix](https://www.airesearchdog.net/extension/nextdoor-policy-compliance-matrix)** — Structured guidelines reference (downloadable PDF v5).
 
-10. **[Contact](https://www.airesearchdog.net/extension/contact)** — Email addresses (info, help, admin) and what each is for.
+10. **[Holiday scam tips](https://www.airesearchdog.net/extension/holiday-scam-tips)** — Community safety advisory (downloadable PDF).
 
-11. **[Privacy policy](https://www.airesearchdog.net/extension/privacy)** — Data the extension sends and how BYOK works.
+11. **[Contact](https://www.airesearchdog.net/extension/contact)** — Email addresses (info, help, admin) and what each is for.
 
-12. **[Terms of use](https://www.airesearchdog.net/extension/terms)** — Rules for using the extension and site.
+12. **[Privacy policy](https://www.airesearchdog.net/extension/privacy)** — Data the extension sends and how BYOK works.
+
+13. **[Terms of use](https://www.airesearchdog.net/extension/terms)** — Rules for using the extension and site.
